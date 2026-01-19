@@ -86,14 +86,20 @@ Or manually detect using this priority:
 
 2. Load template from `~/.claude/skills/memory-notebook/templates/`
 
-3. Replace template variables:
-   - `{{DATE}}` - Current date (YYYY-MM-DD)
-   - `{{TIME}}` - Current time (HH:MM)
+3. **Get real date/time using bash** (IMPORTANT: never guess or make up times):
+   ```bash
+   date "+%Y-%m-%d"  # For DATE
+   date "+%H:%M"     # For TIME
+   ```
+
+4. Replace template variables:
+   - `{{DATE}}` - Current date from `date "+%Y-%m-%d"`
+   - `{{TIME}}` - Current time from `date "+%H:%M"`
    - `{{PROJECT}}` - Detected project name
    - `{{TITLE}}` - User-provided title
    - `{{TOPIC}}` - User-provided topic
 
-4. If file exists (e.g., daily log), append instead of overwriting
+5. If file exists (e.g., daily log), append instead of overwriting
 
 #### Daily Log Workflow
 
