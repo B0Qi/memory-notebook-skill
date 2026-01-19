@@ -102,6 +102,14 @@ Edit `~/.claude/skills/memory-notebook/config.json`:
 
 ## Usage
 
+Invoke the skill with `/memo` or `/memo [subcommand]`:
+
+```
+/memo              # Show status
+/memo today        # Create today's log
+/memo search auth  # Search notes
+```
+
 ### Commands
 
 | Command | Description |
