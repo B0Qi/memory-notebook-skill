@@ -1,0 +1,27 @@
+---
+title: "Daily Log - {{DATE}}"
+type: daily
+date: "{{DATE}}"
+project: "{{PROJECT}}"
+session_id: "{{SESSION_ID}}"
+tags: []
+---
+
+# Daily Log: {{DATE}}
+
+## Summary
+<!-- One sentence summary of the day's work -->
+
+## Work Completed
+
+### {{TIME}} - [Task Name]
+- **Files:** `path/to/file.ts`
+- **What:** Description of the work
+- **Decisions:** Key decisions made
+- **Next:** Follow-up tasks
+
+## Questions & Follow-ups
+- [ ] Outstanding question or issue
+
+## Tomorrow's Plan
+- [ ] Priority task for next session

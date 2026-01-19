@@ -1,0 +1,14 @@
+# Config files (contain user-specific paths)
+config.json
+
+# macOS
+.DS_Store
+
+# Editor
+*.swp
+*.swo
+*~
+
+# IDE
+.idea/
+.vscode/
