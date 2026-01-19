@@ -1,6 +1,6 @@
 ---
 name: memory-notebook
-version: "1.0.0"
+version: "1.0.1"
 description: This skill should be used when the user asks to "write a note", "log my work", "search my notes", "sync memory", "add to notebook", "create a daily log", "track what I did", mentions "memory notebook", or discusses cross-project documentation.
 user-invocable: true
 allowed-tools:
@@ -11,12 +11,6 @@ allowed-tools:
   - Glob
   - Grep
   - Task
-hooks:
-  Stop:
-    - hooks:
-        - type: command
-          command: "bash $HOME/.claude/skills/memory-notebook/scripts/auto-sync.sh"
-          timeout: 30
 ---
 
 # Memory Notebook Skill

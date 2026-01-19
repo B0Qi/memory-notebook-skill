@@ -4,6 +4,7 @@
 set -e
 
 SKILL_DIR="$HOME/.claude/skills/memory-notebook"
+SETTINGS_FILE="$HOME/.claude/settings.json"
 
 echo "Uninstalling memory-notebook skill..."
 
@@ -35,8 +36,19 @@ fi
 # Backup config if it exists
 if [[ -f "$SKILL_DIR/config.json" ]]; then
     BACKUP_FILE="$HOME/.config/memory-notebook-config-backup.json"
+    mkdir -p "$(dirname "$BACKUP_FILE")"
     cp "$SKILL_DIR/config.json" "$BACKUP_FILE"
     echo "Config backed up to $BACKUP_FILE"
+fi
+
+# Remove Stop hook from settings.json
+if [[ -f "$SETTINGS_FILE" ]] && command -v jq &> /dev/null; then
+    if grep -q "auto-sync.sh" "$SETTINGS_FILE" 2>/dev/null; then
+        echo "Removing auto-sync hook from settings..."
+        cp "$SETTINGS_FILE" "$SETTINGS_FILE.bak"
+        jq 'del(.hooks.Stop)' "$SETTINGS_FILE" > "$SETTINGS_FILE.tmp" && mv "$SETTINGS_FILE.tmp" "$SETTINGS_FILE"
+        echo "Hook removed"
+    fi
 fi
 
 # Remove skill directory

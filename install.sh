@@ -5,6 +5,7 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_DIR="$HOME/.claude/skills/memory-notebook"
+SETTINGS_FILE="$HOME/.claude/settings.json"
 
 echo "Installing memory-notebook skill..."
 
@@ -61,6 +62,65 @@ else
     echo "Config already exists at $SKILL_DIR/config.json"
 fi
 
+# Configure Stop hook for auto-sync
+echo ""
+echo "Configuring auto-sync hook..."
+
+HOOK_COMMAND="$SKILL_DIR/scripts/auto-sync.sh"
+
+if [[ -f "$SETTINGS_FILE" ]]; then
+    # Check if hook already exists
+    if grep -q "auto-sync.sh" "$SETTINGS_FILE" 2>/dev/null; then
+        echo "Auto-sync hook already configured"
+    else
+        # Use jq to add the hook if jq is available
+        if command -v jq &> /dev/null; then
+            # Create backup
+            cp "$SETTINGS_FILE" "$SETTINGS_FILE.bak"
+
+            # Add or update Stop hook
+            jq --arg cmd "$HOOK_COMMAND" '
+                .hooks.Stop = [{"hooks": [{"type": "command", "command": $cmd}]}]
+            ' "$SETTINGS_FILE" > "$SETTINGS_FILE.tmp" && mv "$SETTINGS_FILE.tmp" "$SETTINGS_FILE"
+
+            echo "Auto-sync hook added to $SETTINGS_FILE"
+        else
+            echo ""
+            echo "WARNING: jq not found. Please manually add the following to $SETTINGS_FILE:"
+            echo ""
+            echo '  "hooks": {'
+            echo '    "Stop": [{'
+            echo '      "hooks": [{'
+            echo '        "type": "command",'
+            echo "        \"command\": \"$HOOK_COMMAND\""
+            echo '      }]'
+            echo '    }]'
+            echo '  }'
+            echo ""
+        fi
+    fi
+else
+    # Create new settings file with hook
+    cat > "$SETTINGS_FILE" << EOF
+{
+  "\$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOOK_COMMAND"
+          }
+        ]
+      }
+    ]
+  }
+}
+EOF
+    echo "Created $SETTINGS_FILE with auto-sync hook"
+fi
+
 echo ""
 echo "Installation complete!"
 echo ""
@@ -72,3 +132,4 @@ echo "  /memory sync   - Sync to git"
 echo "  /memory init   - Initialize current project"
 echo ""
 echo "Config location: $SKILL_DIR/config.json"
+echo "Auto-sync: Enabled (runs on session end)"

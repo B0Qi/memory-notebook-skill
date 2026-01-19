@@ -24,6 +24,7 @@ The installer will:
 1. Copy skill files to `~/.claude/skills/memory-notebook/`
 2. Prompt you for your memory repository path
 3. Optionally initialize the memory repository
+4. Configure the Stop hook in `~/.claude/settings.json` for auto-sync
 
 ### Manual Install
 
@@ -51,6 +52,24 @@ The installer will:
 4. Initialize memory repository:
    ```bash
    bash ~/.claude/skills/memory-notebook/scripts/init-memory-repo.sh /path/to/repo
+   ```
+
+5. Configure the Stop hook in `~/.claude/settings.json`:
+   ```json
+   {
+     "hooks": {
+       "Stop": [
+         {
+           "hooks": [
+             {
+               "type": "command",
+               "command": "/home/YOUR_USER/.claude/skills/memory-notebook/scripts/auto-sync.sh"
+             }
+           ]
+         }
+       ]
+     }
+   }
    ```
 
 ## Configuration
@@ -213,6 +232,14 @@ cp config.example.json ~/.claude/skills/memory-notebook/config.json
 1. Check `auto_sync` is `true` in config
 2. Ensure memory repo has a remote: `git remote -v`
 3. Check script permissions: `chmod +x ~/.claude/skills/memory-notebook/scripts/*.sh`
+4. Verify Stop hook is configured in `~/.claude/settings.json`:
+   ```bash
+   cat ~/.claude/settings.json | grep -A 10 "Stop"
+   ```
+5. Test the sync script manually:
+   ```bash
+   ~/.claude/skills/memory-notebook/scripts/auto-sync.sh
+   ```
 
 ## License
 
