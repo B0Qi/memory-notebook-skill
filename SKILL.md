@@ -35,17 +35,17 @@ Read the config to get the memory repo path before any operation.
 
 | Command | Description |
 |---------|-------------|
-| `/memory` | Show status and recent notes |
-| `/memory today` | Create or show today's daily log |
-| `/memory note daily` | Add entry to today's daily log |
-| `/memory note research [topic]` | Create a research note |
-| `/memory note plan [title]` | Create an implementation plan |
-| `/memory note checklist [title]` | Create a checklist |
-| `/memory note adr [title]` | Create an Architecture Decision Record |
-| `/memory search [query]` | Search all notes using sub-agent |
-| `/memory sync` | Manually sync to git |
-| `/memory init` | Initialize directory for current project |
-| `/memory summary` | Create weekly summary |
+| `/memo` | Show status and recent notes |
+| `/memo today` | Create or show today's daily log |
+| `/memo note daily` | Add entry to today's daily log |
+| `/memo note research [topic]` | Create a research note |
+| `/memo note plan [title]` | Create an implementation plan |
+| `/memo note checklist [title]` | Create a checklist |
+| `/memo note adr [title]` | Create an Architecture Decision Record |
+| `/memo search [query]` | Search all notes using sub-agent |
+| `/memo sync` | Manually sync to git |
+| `/memo init` | Initialize directory for current project |
+| `/memo summary` | Create weekly summary |
 
 ## How to Use This Skill
 

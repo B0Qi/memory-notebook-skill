@@ -34,7 +34,7 @@ fi
 # Check if project directory exists
 PROJECT_DIR="$MEMORY_REPO/projects/$PROJECT_NAME"
 if [[ ! -d "$PROJECT_DIR" ]]; then
-    echo "[Memory Notebook] Project '$PROJECT_NAME' not initialized. Use /memory init"
+    echo "[Memory Notebook] Project '$PROJECT_NAME' not initialized. Use /memo init"
     exit 0
 fi
 
@@ -43,7 +43,7 @@ DAILY_LOG="$PROJECT_DIR/daily/$DATE.md"
 if [[ -f "$DAILY_LOG" ]]; then
     echo "[Memory Notebook] Today's log exists for $PROJECT_NAME"
 else
-    echo "[Memory Notebook] No daily log yet - use /memory today"
+    echo "[Memory Notebook] No daily log yet - use /memo today"
 fi
 
 # Check for uncommitted changes

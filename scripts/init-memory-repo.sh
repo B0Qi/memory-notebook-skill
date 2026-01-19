@@ -66,10 +66,10 @@ memory-notebook/
 
 | Command | Description |
 |---------|-------------|
-| `/memory` | Show status |
-| `/memory today` | Today's log |
-| `/memory search [query]` | Search notes |
-| `/memory sync` | Sync to git |
+| `/memo` | Show status |
+| `/memo today` | Today's log |
+| `/memo search [query]` | Search notes |
+| `/memo sync` | Sync to git |
 EOF
 fi
 
