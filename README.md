@@ -192,6 +192,35 @@ Available templates:
 - `weekly-summary.md` - Weekly summaries
 - `project-index.md` - Project overview
 
+## Enhanced Search with qmd
+
+If [qmd](https://github.com/tobi/qmd) is installed, the skill uses it for BM25 full-text and semantic vector search instead of basic grep. When qmd is not available, it falls back to the built-in grep-based sub-agent.
+
+### Setup
+
+qmd integration is offered automatically during `./install.sh`. To set it up manually:
+
+```bash
+bash ~/.claude/skills/memory-notebook/scripts/setup-qmd.sh
+```
+
+### Search Commands
+
+With qmd enabled, `/memo search [query]` uses fast BM25 keyword search. For semantic search, ask Claude to use "deep search" or "semantic search".
+
+```bash
+# BM25 keyword search (fast)
+qmd search "authentication" -c memory-notebook --md -n 10
+
+# Semantic vector search
+qmd vsearch "how does auth work" -c memory-notebook --md -n 10
+
+# Hybrid search (BM25 + vector + re-ranking, most accurate)
+qmd query "how does auth work" -c memory-notebook --md -n 10
+```
+
+The search index is automatically updated when auto-sync runs at session end.
+
 ## Auto-Sync
 
 When a Claude session ends, the skill automatically:

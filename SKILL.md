@@ -111,6 +111,24 @@ Or manually detect using this priority:
 
 #### Searching Notes
 
+**If qmd is available** (check with `command -v qmd`):
+
+1. Run search using qmd CLI:
+   ```bash
+   # Fast keyword search (BM25)
+   qmd search "[query]" -c memory-notebook --md -n 10
+
+   # Semantic vector search
+   qmd vsearch "[query]" -c memory-notebook --md -n 10
+
+   # Hybrid search (BM25 + vector + query expansion + re-ranking, most accurate)
+   qmd query "[query]" -c memory-notebook --md -n 10
+   ```
+2. Default to `qmd search` for speed. Use `qmd query` when the user requests deep/thorough search.
+3. Use `--md` output format for readable results.
+
+**If qmd is not available** (fallback):
+
 Use the Task tool with the `notebook-searcher` sub-agent:
 - First search current project directory
 - Then search related projects

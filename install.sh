@@ -121,6 +121,17 @@ EOF
     echo "Created $SETTINGS_FILE with auto-sync hook"
 fi
 
+# Set up qmd enhanced search
+echo ""
+read -p "Set up qmd enhanced search (BM25 + semantic)? [Y/n]: " SETUP_QMD
+SETUP_QMD="${SETUP_QMD:-Y}"
+if [[ "$SETUP_QMD" =~ ^[Yy] ]]; then
+    bash "$SKILL_DIR/scripts/setup-qmd.sh" || {
+        echo "[Memory Notebook] qmd setup failed. You can retry later with:"
+        echo "  bash $SKILL_DIR/scripts/setup-qmd.sh"
+    }
+fi
+
 echo ""
 echo "Installation complete!"
 echo ""
