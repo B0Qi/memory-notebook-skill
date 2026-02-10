@@ -51,3 +51,12 @@ cd "$MEMORY_REPO"
 if ! git diff --quiet || ! git diff --cached --quiet || [[ -n "$(git ls-files --others --exclude-standard)" ]]; then
     echo "[Memory Notebook] Uncommitted changes pending"
 fi
+
+# Show workbench active session count if available
+WORKBENCH="$MEMORY_REPO/workbench.json"
+if [[ -f "$WORKBENCH" ]] && command -v jq >/dev/null 2>&1; then
+    ACTIVE=$(jq -r '[.projects[].sessions[]? | select(.status=="active")] | length' "$WORKBENCH" 2>/dev/null || echo "0")
+    if [[ "$ACTIVE" -gt 0 ]] 2>/dev/null; then
+        echo "[Workbench] $ACTIVE active session(s)"
+    fi
+fi
