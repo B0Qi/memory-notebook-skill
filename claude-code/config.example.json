@@ -1,5 +1,5 @@
 {
-  "memory_repo": "/path/to/your/memory-notebook-repo",
+  "memory_repo": "/home/b0qi/memory-notebook",
   "auto_sync": true,
   "default_branch": "main",
   "project_aliases": {},

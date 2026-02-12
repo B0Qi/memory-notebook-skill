@@ -35,7 +35,7 @@ Read the config to get the memory repo path before any operation.
 
 | Command | Description |
 |---------|-------------|
-| `/memo` | Show dashboard: status, current focus, recent notes |
+| `/memo` | Show status and recent notes |
 | `/memo today` | Create or show today's daily log |
 | `/memo note daily` | Add entry to today's daily log |
 | `/memo note research [topic]` | Create a research note |
@@ -59,27 +59,6 @@ cat ~/.claude/skills/memory-notebook/config.json
 
 Store the `memory_repo` value for subsequent operations.
 
-### Step 1.5: Read Current Focus (optional)
-
-If `<memory_repo>/workbench.json` exists, read it to get current focus context:
-
-```bash
-WORKBENCH_FILE="$MEMORY_REPO/workbench.json"
-if [[ -f "$WORKBENCH_FILE" ]]; then
-  cat "$WORKBENCH_FILE"
-fi
-```
-
-Extract from the JSON:
-1. Find active sessions: `projects[].sessions[]` where `status == "active"`
-2. For each: project name, intent, tool, workspace_dir
-3. Store as **CURRENT_FOCUS** for use in subsequent operations:
-   - **`/memo` (dashboard)**: Display a "Current Focus" section showing active sessions
-   - **`/memo today` / `/memo note daily`**: If no project specified, prefer the CURRENT_FOCUS project
-   - **`/memo note *`**: If an active session exists, add `session_id` to note frontmatter
-
-If `workbench.json` does not exist, skip this step silently.
-
 ### Step 2: Detect Project Name
 
 Use the detect-project.sh script:
@@ -94,25 +73,6 @@ Or manually detect using this priority:
 3. Use current directory name
 
 ### Step 3: Perform Operations
-
-#### Dashboard (`/memo`)
-
-1. Read config, detect project, read current focus (Steps 1–2)
-2. Show status:
-   - Project name, today's log status, uncommitted changes
-3. If CURRENT_FOCUS has active sessions, show them:
-
-```
-📓 Memory Notebook - [project-name]
-Today's log: exists / not yet
-Uncommitted changes: yes / no
-
-🎯 Current Focus (from workbench)
-├── project-slug [tool] "intent text"
-└── other-project [tool] "intent text"
-```
-
-If no active sessions or workbench.json doesn't exist, omit the Current Focus section.
 
 #### Creating Notes
 
