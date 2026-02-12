@@ -1,5 +1,6 @@
 {
-  "memory_repo": "/home/b0qi/memory-notebook",
+  "memory_repo": "/home/YOUR_USER/memory-notebook",
+  "memory_remote": "git@github.com:bookdisco/claude_brain.git",
   "auto_sync": true,
   "default_branch": "main",
   "project_aliases": {},
