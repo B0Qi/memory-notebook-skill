@@ -25,3 +25,7 @@ tags: []
 
 ## Tomorrow's Plan
 - [ ] Priority task for next session
+
+## Related
+- [[projects/{{PROJECT}}/index|{{PROJECT}}]]
+- Add more wiki-links based on context (for example: related research notes, plans, or daily logs).

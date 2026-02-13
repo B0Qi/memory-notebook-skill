@@ -99,7 +99,12 @@ Or manually detect using this priority:
    - `{{TITLE}}` - User-provided title
    - `{{TOPIC}}` - User-provided topic
 
-5. If file exists (e.g., daily log), append instead of overwriting
+5. Write related links in a `## Related` section:
+   - Always include project index: `[[projects/<project>/index|<project>]]`
+   - When referencing existing notes, use vault-absolute wiki-links: `[[projects/.../note-slug|Display Name]]`
+   - Do not create wiki-links to files that do not exist
+
+6. If file exists (e.g., daily log), append instead of overwriting
 
 #### Daily Log Workflow
 
@@ -193,4 +198,15 @@ Templates are at: `~/.claude/skills/memory-notebook/templates/`
 
 See `~/.claude/skills/memory-notebook/references/tag-registry.md` for standard tags.
 
-Common tags: `#decision`, `#blocker`, `#learning`, `#todo`, `#question`
+Common tags: `decision`, `blocker`, `learning`, `todo`, `question`
+
+For frontmatter `tags`, do not include the `#` prefix (for example: `tags: [research, decision]`).
+
+## Wiki-link Rules
+
+When creating a new note:
+
+1. Include a `## Related` section.
+2. Always include the project index link: `[[projects/<project>/index|<project>]]`.
+3. When referencing existing notes, add wiki-links using vault-absolute paths: `[[projects/.../note-slug|Display Name]]`.
+4. Do not create wiki-links to files that do not exist.

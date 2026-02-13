@@ -16,10 +16,10 @@ tags: [index]
 - **Remote:** {{REMOTE_URL}}
 
 ## Key Documentation
-- [Implementation Plans](./planning/)
-- [Architecture Decisions](./planning/decisions/)
-- [Research Notes](./research/)
-- [Daily Logs](./daily/)
+- [[projects/{{PROJECT}}/planning|Implementation Plans]]
+- [[projects/{{PROJECT}}/planning/decisions|Architecture Decisions]]
+- [[projects/{{PROJECT}}/research|Research Notes]]
+- [[projects/{{PROJECT}}/daily|Daily Logs]]
 
 ## Quick Links
 <!-- Links to important files or documentation -->
@@ -42,7 +42,10 @@ tags: [index]
 
 ## Tags Index
 <!-- Common tags used in this project -->
-- `#feature` - New features
-- `#bugfix` - Bug fixes
-- `#refactor` - Code refactoring
-- `#research` - Research and exploration
+- `feature` - New features
+- `bugfix` - Bug fixes
+- `refactor` - Code refactoring
+- `research` - Research and exploration
+
+## Related
+- Link to other projects or cross-project notes using wiki-links: `[[projects/<other-project>/index|Other Project]]`

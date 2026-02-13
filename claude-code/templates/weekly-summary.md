@@ -52,3 +52,7 @@ tags: [summary, weekly]
 
 ## Notes
 <!-- Anything else worth remembering -->
+
+## Related
+- [[projects/{{PROJECT}}/index|{{PROJECT}}]]
+- Add more wiki-links based on context (for example: related research notes, plans, or daily logs).

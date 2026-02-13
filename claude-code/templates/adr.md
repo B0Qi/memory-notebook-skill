@@ -47,3 +47,7 @@ Proposed | Accepted | Deprecated | Superseded by [ADR-XXX](./adr-xxx.md)
 
 ## References
 - Link to relevant documentation or discussion
+
+## Related
+- [[projects/{{PROJECT}}/index|{{PROJECT}}]]
+- Add more wiki-links based on context (for example: related research notes, plans, or daily logs).
