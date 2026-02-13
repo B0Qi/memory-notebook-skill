@@ -67,6 +67,7 @@ fi
 # Update qmd search index if available
 if command -v qmd &>/dev/null; then
     qmd update 2>/dev/null || true
+    qmd embed 2>/dev/null || true
 fi
 
 echo "[Memory Notebook] Synced successfully"
