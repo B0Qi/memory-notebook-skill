@@ -1,6 +1,6 @@
 ---
 name: memo
-version: "1.0.2"
+version: "1.1.0"
 description: This skill should be used when the user asks to "write a note", "log my work", "search my notes", "sync memory", "add to notebook", "create a daily log", "track what I did", mentions "memory notebook", or discusses cross-project documentation.
 user-invocable: true
 allowed-tools:
@@ -104,7 +104,13 @@ Or manually detect using this priority:
    - When referencing existing notes, use vault-absolute wiki-links: `[[projects/.../note-slug|Display Name]]`
    - Do not create wiki-links to files that do not exist
 
-6. If file exists (e.g., daily log), append instead of overwriting
+6. If creating a **research note**, append a one-line entry to `research/index.md`:
+   ```markdown
+   - [[projects/<project>/research/<slug>|<title>]] — <one-sentence summary> (<date>, <status>)
+   ```
+   Create `research/index.md` if it does not exist.
+
+7. If file exists (e.g., daily log), append instead of overwriting
 
 #### Daily Log Workflow
 
@@ -183,6 +189,9 @@ Templates are at: `~/.claude/skills/memory-notebook/templates/`
 │   │   ├── index.md
 │   │   ├── daily/
 │   │   ├── research/
+│   │   │   ├── index.md
+│   │   │   ├── assets/
+│   │   │   └── [topic].md
 │   │   ├── planning/
 │   │   │   └── decisions/
 │   │   ├── checklists/
@@ -210,3 +219,54 @@ When creating a new note:
 2. Always include the project index link: `[[projects/<project>/index|<project>]]`.
 3. When referencing existing notes, add wiki-links using vault-absolute paths: `[[projects/.../note-slug|Display Name]]`.
 4. Do not create wiki-links to files that do not exist.
+
+## Frontmatter Rules
+
+**MUST use standard YAML frontmatter.** Do NOT use bold pseudo-metadata (`**Date**: ...` or `**日期**: ...`). If editing an existing file that uses non-standard metadata, convert it to YAML frontmatter first.
+
+Minimum required schema for all notes:
+
+```yaml
+---
+title: "Human-readable title"
+type: research          # research|daily|implementation-plan|adr|checklist|weekly-summary
+date: "YYYY-MM-DD"
+project: "project-name"
+tags:
+  - tag1
+  - tag2
+status: draft           # draft|active|completed|archived
+aliases: []
+---
+```
+
+Rules:
+- `tags` MUST be a YAML list, without `#` prefix
+- `aliases` MUST be a YAML list (even if empty)
+- Research notes MUST also include `topic: "slug"`
+- Use `status: draft` for new notes, update to `completed` when finalized
+
+## Naming Rules
+
+- All file names MUST use **kebab-case**: `my-research-topic.md`
+- Do NOT use snake_case (`my_research_topic.md`) or spaces
+- File names are slugs; use `title` in frontmatter for the human-readable name
+
+## Assets and Images
+
+When a note includes images, charts, or other binary files:
+
+1. Store assets in an `assets/` subdirectory next to the note:
+   ```
+   research/
+     assets/
+       equity-curves.png
+       comparison-chart.png
+     my-research.md
+   ```
+2. Reference images using standard markdown (GitHub-compatible):
+   ```markdown
+   ![Equity Curves](assets/equity-curves.png)
+   ```
+3. Create the `assets/` directory if it does not exist
+4. Name image files in kebab-case matching their content

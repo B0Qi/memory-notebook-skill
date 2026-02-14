@@ -4,8 +4,10 @@ type: research
 date: "{{DATE}}"
 project: "{{PROJECT}}"
 topic: "{{TOPIC}}"
-tags: [research]
-status: in-progress
+tags:
+  - research
+status: draft
+aliases: []
 ---
 
 # Research: {{TITLE}}
