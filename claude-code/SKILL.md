@@ -42,6 +42,7 @@ Read the config to get the memory repo path before any operation.
 | `/memo note plan [title]` | Create an implementation plan |
 | `/memo note checklist [title]` | Create a checklist |
 | `/memo note adr [title]` | Create an Architecture Decision Record |
+| `/memo note doc [title]` | Create a cross-project document |
 | `/memo search [query]` | Search all notes using sub-agent |
 | `/memo sync` | Manually sync to git |
 | `/memo init` | Initialize directory for current project |
@@ -83,6 +84,7 @@ Or manually detect using this priority:
    - ADRs: `projects/[project]/planning/decisions/adr-NNN-[title].md`
    - Checklists: `projects/[project]/checklists/[title].md`
    - Weekly summaries: `projects/[project]/summaries/YYYY-WNN.md`
+   - Docs (cross-project): `docs/[doc_type]-[slug].md`
 
 2. Load template from `~/.claude/skills/memory-notebook/templates/`
 
@@ -99,12 +101,15 @@ Or manually detect using this priority:
    - `{{PROJECT_SLUG}}` - Kebab-case lowercase slug of `{{PROJECT}}` (for hub filenames and graph-friendly node labels). Derive by lowercasing, replacing any non-alphanumeric sequences with `-`, trimming leading/trailing `-`, and collapsing multiple `-`.
    - `{{TITLE}}` - User-provided title
    - `{{TOPIC}}` - User-provided topic
+   - `{{DOC_TYPE}}` - Document type for docs: `howto`, `runbook`, `ref`, `arch`, or `conv`
 
 5. Ensure hub notes exist (use unique hub filenames for graph clarity):
    - Project hub: `projects/<project>/<project-slug>.md`
    - Research hub: `projects/<project>/research/<project-slug>-research.md`
    - Daily hub: `projects/<project>/daily/<project-slug>-daily.md`
+   - Docs hub: `docs/global-docs.md` (cross-project, shared by all docs)
    If the project hub file does not exist, create it from the `project-index.md` template.
+   If the docs hub does not exist, create it from the `docs-hub.md` template.
 
 6. Write related links in a `## Related` section:
    - Always include project hub: `[[projects/<project>/<project-slug>|<project>]]`
@@ -124,7 +129,24 @@ Or manually detect using this priority:
       - [[projects/<project>/daily/<YYYY-MM-DD>|<YYYY-MM-DD>]]
       ```
 
-9. If file exists (e.g., daily log), append instead of overwriting
+9. If creating a **doc** (cross-project document):
+   1. Ask the user for `doc_type` if not provided: `howto`, `runbook`, `ref`, `arch`, or `conv`.
+   2. Target path: `docs/<doc_type>-<slug>.md` (e.g., `docs/howto-server-setup.md`).
+   3. Ensure docs hub exists at `docs/global-docs.md` (create from `docs-hub.md` template if missing).
+   4. Append an entry under the matching `## <section>` in the docs hub:
+      - `howto` → `## How-To`
+      - `runbook` → `## Runbooks`
+      - `ref` → `## Reference`
+      - `arch` → `## Architecture`
+      - `conv` → `## Conventions`
+   5. Entry format:
+      ```markdown
+      - [[docs/<doc_type>-<slug>|<title>]] — <one-sentence summary> (<date>, <status>)
+      ```
+   6. If the doc relates to specific projects, add project hub links to the `## Related` section and list project names in `related_projects` frontmatter.
+   7. The `project` field in doc frontmatter is always `global`.
+
+10. If file exists (e.g., daily log), append instead of overwriting
 
 #### Daily Log Workflow
 
@@ -165,6 +187,7 @@ Or manually detect using this priority:
 Use the Task tool with the `notebook-searcher` sub-agent:
 - First search current project directory
 - Then search related projects
+- Then search docs/ directory
 - Finally search global/ directory
 
 #### Syncing to Git
@@ -197,6 +220,8 @@ Templates are at: `~/.claude/skills/memory-notebook/templates/`
 - `daily-log.md` - Daily work log
 - `daily-hub.md` - Daily logs hub (auto-appended)
 - `research.md` - Technical research notes
+- `doc.md` - Cross-project document (howto, runbook, ref, arch, conv)
+- `docs-hub.md` - Docs hub (auto-appended by doc_type section)
 - `implementation-plan.md` - Implementation plans
 - `checklist.md` - Task checklists
 - `adr.md` - Architecture Decision Records
@@ -222,6 +247,9 @@ Templates are at: `~/.claude/skills/memory-notebook/templates/`
 │   │   ├── checklists/
 │   │   └── summaries/
 │   └── [project-2]/
+├── docs/
+│   ├── global-docs.md
+│   └── [doc_type]-[slug].md
 ├── global/
 │   ├── learnings.md
 │   └── patterns.md
@@ -242,7 +270,9 @@ When creating a new note:
 
 1. Include a `## Related` section.
 2. Always include the project hub link: `[[projects/<project>/<project-slug>|<project>]]`.
-3. When referencing existing notes, add wiki-links using vault-absolute paths: `[[projects/.../note-slug|Display Name]]`.
+   - For docs (cross-project), include the docs hub instead: `[[docs/global-docs|Docs]]`.
+   - If a doc relates to specific projects, also add those project hub links.
+3. When referencing existing notes, add wiki-links using vault-absolute paths: `[[projects/.../note-slug|Display Name]]` or `[[docs/...|Display Name]]`.
 4. Do not create wiki-links to files that do not exist.
 
 ## Frontmatter Rules
@@ -254,7 +284,7 @@ Minimum required schema for all notes:
 ```yaml
 ---
 title: "Human-readable title"
-type: research          # research|daily|implementation-plan|adr|checklist|weekly-summary
+type: research          # research|daily|doc|implementation-plan|adr|checklist|weekly-summary
 date: "YYYY-MM-DD"
 project: "project-name"
 tags:
@@ -269,6 +299,8 @@ Rules:
 - `tags` MUST be a YAML list, without `#` prefix
 - `aliases` MUST be a YAML list (even if empty)
 - Research notes MUST also include `topic: "slug"`
+- Docs MUST also include `doc_type: "howto|runbook|ref|arch|conv"` and `related_projects: []`
+- Docs use `project: global` (they are cross-project by nature)
 - Use `status: draft` for new notes, update to `completed` when finalized
 
 ## Naming Rules
