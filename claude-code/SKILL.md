@@ -144,7 +144,9 @@ Or manually detect using this priority:
       - [[docs/<doc_type>-<slug>|<title>]] — <one-sentence summary> (<date>, <status>)
       ```
    6. If the doc relates to specific projects, add project hub links to the `## Related` section and list project names in `related_projects` frontmatter.
-   7. The `project` field in doc frontmatter is always `global`.
+   7. For each project in `related_projects`, add a cross-reference in that project's hub file (e.g., append `- [[docs/<doc_type>-<slug>|<title>]]` under `## Key Documentation` or `## Related`).
+   8. Ensure `home.md` contains a link to the docs hub: `[[docs/global-docs|Docs]]`. Add it once if missing.
+   9. The `project` field in doc frontmatter is always `global`.
 
 10. If file exists (e.g., daily log), append instead of overwriting
 
