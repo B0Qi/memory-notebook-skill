@@ -5,6 +5,7 @@ date: "{{DATE}}"
 project: "{{PROJECT}}"
 tags: [checklist]
 status: in-progress
+aliases: []
 ---
 
 # Checklist: {{TITLE}}

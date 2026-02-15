@@ -5,6 +5,7 @@ date: "{{DATE}}"
 project: "{{PROJECT}}"
 tags: [decision, architecture]
 status: proposed
+aliases: []
 ---
 
 # ADR-{{NUMBER}}: {{TITLE}}

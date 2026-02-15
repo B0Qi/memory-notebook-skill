@@ -5,6 +5,7 @@ date: "{{DATE}}"
 project: "{{PROJECT}}"
 tags: [planning]
 status: draft
+aliases: []
 ---
 
 # Implementation Plan: {{TITLE}}

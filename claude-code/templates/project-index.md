@@ -4,6 +4,7 @@ type: project-index
 project: "{{PROJECT}}"
 created: "{{DATE}}"
 tags: [index]
+aliases: []
 ---
 
 # {{PROJECT}}
