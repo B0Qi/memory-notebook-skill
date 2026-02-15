@@ -16,8 +16,8 @@ aliases: []
 <!-- Auto-appended by /memo today -->
 
 ## Logs (Dynamic)
-<!-- Requires Dataview plugin. AI: use "## Logs" above instead. -->
-<!-- AI hint: list daily logs in projects/{{PROJECT}}/daily, sorted by date desc -->
+%% Requires Dataview plugin. AI: use "## Logs" above instead. %%
+%% AI hint: list daily logs in projects/{{PROJECT}}/daily, sorted by date desc %%
 ```dataview
 LIST
 FROM "projects/{{PROJECT}}/daily"

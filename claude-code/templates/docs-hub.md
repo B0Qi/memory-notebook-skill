@@ -30,8 +30,8 @@ Cross-project documentation: guides, runbooks, references, architecture, and con
 <!-- Auto-appended by /memo note doc (doc_type=conv) -->
 
 ## All Docs (Dynamic)
-<!-- Requires Dataview plugin. AI: use the per-type sections above instead. -->
-<!-- AI hint: table of all docs with type, status, date, related projects -->
+%% Requires Dataview plugin. AI: use the per-type sections above instead. %%
+%% AI hint: table of all docs with type, status, date, related projects %%
 ```dataview
 TABLE doc_type AS "Type", status, date, related_projects AS "Projects"
 FROM "docs"
