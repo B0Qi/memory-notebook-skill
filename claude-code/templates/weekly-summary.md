@@ -6,6 +6,7 @@ project: "{{PROJECT}}"
 week: "{{WEEK_NUMBER}}"
 year: "{{YEAR}}"
 tags: [summary, weekly]
+status: draft
 aliases: []
 ---
 

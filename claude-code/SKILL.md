@@ -97,11 +97,19 @@ Or manually detect using this priority:
 4. Replace template variables:
    - `{{DATE}}` - Current date from `date "+%Y-%m-%d"`
    - `{{TIME}}` - Current time from `date "+%H:%M"`
+   - `{{SESSION_ID}}` - Claude session ID (for `session_id` frontmatter in daily logs)
    - `{{PROJECT}}` - Detected project name
    - `{{PROJECT_SLUG}}` - Kebab-case lowercase slug of `{{PROJECT}}` (for hub filenames and graph-friendly node labels). Derive by lowercasing, replacing any non-alphanumeric sequences with `-`, trimming leading/trailing `-`, and collapsing multiple `-`.
    - `{{TITLE}}` - User-provided title
    - `{{TOPIC}}` - User-provided topic
    - `{{DOC_TYPE}}` - Document type for docs: `howto`, `runbook`, `ref`, `arch`, or `conv`
+   - `{{NUMBER}}` - ADR sequence number (for `ADR-{{NUMBER}}`)
+   - `{{WEEK_NUMBER}}` - ISO week number (for weekly summaries)
+   - `{{YEAR}}` - Year (for weekly summaries)
+   - `{{WEEK_START}}` - Start date of the week (for weekly summaries)
+   - `{{WEEK_END}}` - End date of the week (for weekly summaries)
+   - `{{REPO_PATH}}` - Project repo absolute path (for project index)
+   - `{{REMOTE_URL}}` - Git remote URL (for project index)
 
 5. Ensure hub notes exist (use unique hub filenames for graph clarity):
    - Project hub: `projects/<project>/<project-slug>.md`
@@ -120,7 +128,28 @@ Or manually detect using this priority:
    ```markdown
    - [[projects/<project>/research/<slug>|<title>]] — <one-sentence summary> (<date>, <status>)
    ```
-   Create the research hub file if it does not exist.
+   Create the research hub file if it does not exist. There is no separate template for this hub. When creating it, use this structure:
+   ```yaml
+   ---
+   title: "<PROJECT> Research Index"
+   type: research-index
+   project: "<PROJECT>"
+   date: "<DATE>"
+   tags: [index, research]
+   status: active
+   aliases: []
+   ---
+   ```
+   And this body:
+   ```markdown
+   # <PROJECT> Research Notes
+
+   <!-- Auto-appended by /memo note research -->
+
+   ## Related
+   - [[projects/<project>/<project-slug>|<project>]]
+   ```
+   Do not re-append if an entry linking to this note already exists in the hub.
 
 8. If creating a **daily log** (new file), update the daily hub at `projects/<project>/daily/<project-slug>-daily.md`:
    1. If the daily hub does not exist, create it from the `daily-hub.md` template.
@@ -133,7 +162,7 @@ Or manually detect using this priority:
    1. Ask the user for `doc_type` if not provided: `howto`, `runbook`, `ref`, `arch`, or `conv`.
    2. Target path: `docs/<doc_type>-<slug>.md` (e.g., `docs/howto-server-setup.md`).
    3. Ensure docs hub exists at `docs/global-docs.md` (create from `docs-hub.md` template if missing).
-   4. Append an entry under the matching `## <section>` in the docs hub:
+   4. Append an entry under the matching `## <section>` in the docs hub. Do not re-append if an entry linking to this doc already exists in the section.
       - `howto` → `## How-To`
       - `runbook` → `## Runbooks`
       - `ref` → `## Reference`
@@ -144,7 +173,7 @@ Or manually detect using this priority:
       - [[docs/<doc_type>-<slug>|<title>]] — <one-sentence summary> (<date>, <status>)
       ```
    6. If the doc relates to specific projects, add project hub links to the `## Related` section and list project names in `related_projects` frontmatter.
-   7. For each project in `related_projects`, add a cross-reference in that project's hub file (e.g., append `- [[docs/<doc_type>-<slug>|<title>]]` under `## Key Documentation` or `## Related`).
+   7. For each project in `related_projects`, add a cross-reference in that project's hub file: prefer appending under `## Key Documentation` if it exists; otherwise append under `## Related`.
    8. Ensure `home.md` contains a link to the docs hub: `[[docs/global-docs|Docs]]`. Add it once if missing.
    9. The `project` field in doc frontmatter is always `global`.
 
@@ -214,6 +243,7 @@ Use the Task tool with the `notebook-searcher` sub-agent:
    └── summaries/
    ```
 4. Generate `[project-slug].md` from project-index template
+5. Ensure `home.md` contains a link to the new project: `[[projects/<project>/<project-slug>|<project>]]`. Add it once if missing.
 
 ## Templates
 
@@ -286,13 +316,13 @@ Minimum required schema for all notes:
 ```yaml
 ---
 title: "Human-readable title"
-type: research          # research|daily|doc|implementation-plan|adr|checklist|weekly-summary
+type: research          # research|daily|doc|implementation-plan|adr|checklist|weekly-summary|project-index|daily-index|docs-index|research-index
 date: "YYYY-MM-DD"
 project: "project-name"
 tags:
   - tag1
   - tag2
-status: draft           # draft|active|completed|archived
+status: draft           # draft|active|completed|archived|proposed|in-progress
 aliases: []
 ---
 ```

@@ -6,6 +6,7 @@ project: "{{PROJECT}}"
 tags:
   - index
   - daily
+status: active
 aliases: []
 ---
 
@@ -16,4 +17,3 @@ aliases: []
 
 ## Related
 - [[projects/{{PROJECT}}/{{PROJECT_SLUG}}|{{PROJECT}}]]
-

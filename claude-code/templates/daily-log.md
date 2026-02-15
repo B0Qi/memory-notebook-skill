@@ -5,6 +5,7 @@ date: "{{DATE}}"
 project: "{{PROJECT}}"
 session_id: "{{SESSION_ID}}"
 tags: []
+status: active
 aliases: []
 ---
 

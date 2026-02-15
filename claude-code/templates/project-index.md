@@ -2,8 +2,9 @@
 title: "{{PROJECT}} - Project Index"
 type: project-index
 project: "{{PROJECT}}"
-created: "{{DATE}}"
+date: "{{DATE}}"
 tags: [index]
+status: active
 aliases: []
 ---
 
@@ -17,10 +18,10 @@ aliases: []
 - **Remote:** {{REMOTE_URL}}
 
 ## Key Documentation
-- [[projects/{{PROJECT}}/planning|Implementation Plans]]
-- [[projects/{{PROJECT}}/planning/decisions|Architecture Decisions]]
 - [[projects/{{PROJECT}}/research/{{PROJECT_SLUG}}-research|Research Notes]]
 - [[projects/{{PROJECT}}/daily/{{PROJECT_SLUG}}-daily|Daily Logs]]
+- Planning: `projects/{{PROJECT}}/planning/`
+- ADRs: `projects/{{PROJECT}}/planning/decisions/`
 
 ## Quick Links
 <!-- Links to important files or documentation -->

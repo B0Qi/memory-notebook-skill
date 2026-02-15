@@ -11,7 +11,7 @@ aliases: []
 # ADR-{{NUMBER}}: {{TITLE}}
 
 ## Status
-Proposed | Accepted | Deprecated | Superseded by [ADR-XXX](./adr-xxx.md)
+Proposed | Accepted | Deprecated | Superseded by [[projects/{{PROJECT}}/planning/decisions/adr-xxx|ADR-XXX]]
 
 ## Context
 <!-- What is the issue that we're seeing that is motivating this decision? -->

@@ -6,6 +6,7 @@ project: global
 tags:
   - index
   - docs
+status: active
 aliases: ["Docs"]
 ---
 
