@@ -37,5 +37,5 @@ status: in-progress
 <!-- Additional notes or context -->
 
 ## Related
-- [[projects/{{PROJECT}}/index|{{PROJECT}}]]
+- [[projects/{{PROJECT}}/{{PROJECT_SLUG}}|{{PROJECT}}]]
 - Add more wiki-links based on context (for example: related research notes, plans, or daily logs).

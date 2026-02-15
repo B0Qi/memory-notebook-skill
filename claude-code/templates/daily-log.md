@@ -27,5 +27,6 @@ tags: []
 - [ ] Priority task for next session
 
 ## Related
-- [[projects/{{PROJECT}}/index|{{PROJECT}}]]
+- [[projects/{{PROJECT}}/{{PROJECT_SLUG}}|{{PROJECT}}]]
+- [[projects/{{PROJECT}}/daily/{{PROJECT_SLUG}}-daily|{{PROJECT}} Daily Logs]]
 - Add more wiki-links based on context (for example: related research notes, plans, or daily logs).

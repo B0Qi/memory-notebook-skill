@@ -18,8 +18,8 @@ tags: [index]
 ## Key Documentation
 - [[projects/{{PROJECT}}/planning|Implementation Plans]]
 - [[projects/{{PROJECT}}/planning/decisions|Architecture Decisions]]
-- [[projects/{{PROJECT}}/research|Research Notes]]
-- [[projects/{{PROJECT}}/daily|Daily Logs]]
+- [[projects/{{PROJECT}}/research/{{PROJECT_SLUG}}-research|Research Notes]]
+- [[projects/{{PROJECT}}/daily/{{PROJECT_SLUG}}-daily|Daily Logs]]
 
 ## Quick Links
 <!-- Links to important files or documentation -->
@@ -48,4 +48,4 @@ tags: [index]
 - `research` - Research and exploration
 
 ## Related
-- Link to other projects or cross-project notes using wiki-links: `[[projects/<other-project>/index|Other Project]]`
+- Link to other projects or cross-project notes using wiki-links: `[[projects/<other-project>/<other-project-slug>|Other Project]]`

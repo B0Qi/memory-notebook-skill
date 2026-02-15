@@ -96,29 +96,51 @@ Or manually detect using this priority:
    - `{{DATE}}` - Current date from `date "+%Y-%m-%d"`
    - `{{TIME}}` - Current time from `date "+%H:%M"`
    - `{{PROJECT}}` - Detected project name
+   - `{{PROJECT_SLUG}}` - Kebab-case lowercase slug of `{{PROJECT}}` (for hub filenames and graph-friendly node labels). Derive by lowercasing, replacing any non-alphanumeric sequences with `-`, trimming leading/trailing `-`, and collapsing multiple `-`.
    - `{{TITLE}}` - User-provided title
    - `{{TOPIC}}` - User-provided topic
 
-5. Write related links in a `## Related` section:
-   - Always include project index: `[[projects/<project>/index|<project>]]`
+5. Ensure hub notes exist (use unique hub filenames for graph clarity):
+   - Project hub: `projects/<project>/<project-slug>.md`
+   - Research hub: `projects/<project>/research/<project-slug>-research.md`
+   - Daily hub: `projects/<project>/daily/<project-slug>-daily.md`
+   If the project hub file does not exist, create it from the `project-index.md` template.
+
+6. Write related links in a `## Related` section:
+   - Always include project hub: `[[projects/<project>/<project-slug>|<project>]]`
    - When referencing existing notes, use vault-absolute wiki-links: `[[projects/.../note-slug|Display Name]]`
    - Do not create wiki-links to files that do not exist
 
-6. If creating a **research note**, append a one-line entry to `research/index.md`:
+7. If creating a **research note**, append a one-line entry to the research hub at `projects/<project>/research/<project-slug>-research.md`:
    ```markdown
    - [[projects/<project>/research/<slug>|<title>]] — <one-sentence summary> (<date>, <status>)
    ```
-   Create `research/index.md` if it does not exist.
+   Create the research hub file if it does not exist.
 
-7. If file exists (e.g., daily log), append instead of overwriting
+8. If creating a **daily log** (new file), update the daily hub at `projects/<project>/daily/<project-slug>-daily.md`:
+   1. If the daily hub does not exist, create it from the `daily-hub.md` template.
+   2. Append an entry if missing:
+      ```markdown
+      - [[projects/<project>/daily/<YYYY-MM-DD>|<YYYY-MM-DD>]]
+      ```
+
+9. If file exists (e.g., daily log), append instead of overwriting
 
 #### Daily Log Workflow
 
 1. Read config to get memory_repo path
 2. Detect project name
-3. Check if `[memory_repo]/projects/[project]/daily/[today].md` exists
-4. If not, create from template
-5. If exists, append new entry with timestamp
+3. Ensure the project hub exists at `projects/<project>/<project-slug>.md` (create from `project-index.md` template if missing).
+4. Ensure the daily hub exists at `projects/<project>/daily/<project-slug>-daily.md` (create from `daily-hub.md` template if missing).
+5. Check if `[memory_repo]/projects/[project]/daily/[today].md` exists
+6. If not, create today's daily log from the `daily-log.md` template.
+7. If exists, append new entry with timestamp
+8. Ensure the daily hub contains an entry for today (append if missing).
+9. If a new daily log was created, add Prev/Next links:
+   - Find the most recent existing daily log date before today by listing files matching `YYYY-MM-DD.md` in `projects/<project>/daily/` (exclude the daily hub file).
+   - If found, add to today's `## Related` section: `- Prev: [[projects/<project>/daily/<prev-date>|<prev-date>]]`
+   - Also add to the previous day's `## Related` section: `- Next: [[projects/<project>/daily/<today-date>|<today-date>]]`
+   - Do not add duplicate Prev/Next links if they already exist.
 
 #### Searching Notes
 
@@ -158,7 +180,7 @@ Use the Task tool with the `notebook-searcher` sub-agent:
 3. Create directory structure in memory_repo:
    ```
    projects/[project-name]/
-   ├── index.md
+   ├── [project-slug].md
    ├── daily/
    ├── research/
    ├── planning/
@@ -166,13 +188,14 @@ Use the Task tool with the `notebook-searcher` sub-agent:
    ├── checklists/
    └── summaries/
    ```
-4. Generate index.md from project-index template
+4. Generate `[project-slug].md` from project-index template
 
 ## Templates
 
 Templates are at: `~/.claude/skills/memory-notebook/templates/`
 
 - `daily-log.md` - Daily work log
+- `daily-hub.md` - Daily logs hub (auto-appended)
 - `research.md` - Technical research notes
 - `implementation-plan.md` - Implementation plans
 - `checklist.md` - Task checklists
@@ -186,10 +209,12 @@ Templates are at: `~/.claude/skills/memory-notebook/templates/`
 [memory_repo]/
 ├── projects/
 │   ├── [project-1]/
-│   │   ├── index.md
+│   │   ├── [project-slug].md
 │   │   ├── daily/
+│   │   │   ├── [project-slug]-daily.md
+│   │   │   └── YYYY-MM-DD.md
 │   │   ├── research/
-│   │   │   ├── index.md
+│   │   │   ├── [project-slug]-research.md
 │   │   │   ├── assets/
 │   │   │   └── [topic].md
 │   │   ├── planning/
@@ -200,7 +225,7 @@ Templates are at: `~/.claude/skills/memory-notebook/templates/`
 ├── global/
 │   ├── learnings.md
 │   └── patterns.md
-└── index.md
+└── home.md
 ```
 
 ## Tag Conventions
@@ -216,7 +241,7 @@ For frontmatter `tags`, do not include the `#` prefix (for example: `tags: [rese
 When creating a new note:
 
 1. Include a `## Related` section.
-2. Always include the project index link: `[[projects/<project>/index|<project>]]`.
+2. Always include the project hub link: `[[projects/<project>/<project-slug>|<project>]]`.
 3. When referencing existing notes, add wiki-links using vault-absolute paths: `[[projects/.../note-slug|Display Name]]`.
 4. Do not create wiki-links to files that do not exist.
 
