@@ -34,10 +34,8 @@ aliases: []
 **Current Phase:** Active Development | Maintenance | Archived
 
 ## Dashboard (Obsidian)
-%% Requires Dataview plugin. AI: skip this section; use Key Documentation above for navigation. %%
 
 ### Recent Daily Logs
-%% AI hint: list 5 most recent daily logs for this project %%
 ```dataview
 LIST
 FROM "projects/{{PROJECT}}/daily"
@@ -47,7 +45,6 @@ LIMIT 5
 ```
 
 ### Active Research
-%% AI hint: list research notes that are not completed or archived %%
 ```dataview
 TABLE status, topic
 FROM "projects/{{PROJECT}}/research"
@@ -56,7 +53,6 @@ SORT date DESC
 ```
 
 ### Recent Decisions
-%% AI hint: list ADRs sorted by date desc, limit 5 %%
 ```dataview
 LIST
 FROM "projects/{{PROJECT}}/planning/decisions"

@@ -413,5 +413,5 @@ Hub and index templates include `(Dynamic)` sections with Dataview queries. Thes
 **Rules:**
 - Dataview sections are ADDITIVE — they do NOT replace static auto-appended lists.
 - AI agents should use the static sections (e.g., `## Logs`, `## How-To`) as canonical data sources. Ignore Dataview code blocks.
-- Every Dataview block must be preceded by `%% AI hint: ... %%` (Obsidian comment, hidden in Live Preview and Reading View) describing the query intent in plain English. Do NOT use HTML `<!-- -->` comments for AI hints — they are visible in Obsidian Live Preview.
+- Do NOT add comment lines (HTML `<!-- -->` or Obsidian `%% %%`) above Dataview blocks — both are visible in Obsidian. The section header and query itself are sufficient for AI understanding.
 - When creating hub files from templates, keep the `{{PROJECT}}` placeholders in Dataview `FROM` clauses — they get replaced like any other template variable.
