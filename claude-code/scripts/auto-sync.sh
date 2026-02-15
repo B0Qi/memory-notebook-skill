@@ -4,6 +4,9 @@
 
 set -e
 
+# Ensure bun-installed tools (qmd) are in PATH
+[[ -d "$HOME/.bun/bin" ]] && export PATH="$HOME/.bun/bin:$PATH"
+
 # Find config file
 if [[ -f "$HOME/.claude/skills/memory-notebook/config.json" ]]; then
     CONFIG_FILE="$HOME/.claude/skills/memory-notebook/config.json"
