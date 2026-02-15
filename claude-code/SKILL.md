@@ -359,3 +359,59 @@ When a note includes images, charts, or other binary files:
    ```
 3. Create the `assets/` directory if it does not exist
 4. Name image files in kebab-case matching their content
+
+## Obsidian Rendering Conventions
+
+These conventions ensure notes look great in Obsidian while remaining fully readable as raw markdown for AI agents.
+
+### Callout Blocks
+
+Use Obsidian callout syntax to highlight key information. Callouts render as colored cards in Obsidian and as semantic blockquotes in raw markdown.
+
+**Standard palette** (use ONLY these 4 types):
+
+| Callout | Use When | Obsidian Color |
+|---------|----------|----------------|
+| `> [!info] Decision: <title>` | A decision was made | Blue |
+| `> [!warning] Risk: <title>` | A risk or issue identified | Yellow |
+| `> [!question] Open Question` | Unresolved question | Purple |
+| `> [!todo] Next Actions` | Action items | Green |
+
+**Format rules:**
+- Decision callout body: `**Outcome:**`, `**Rationale:**`, `**Next:**`
+- Risk callout body: `**What:**`, `**Mitigation:**`
+- Question callout body: plain bullets
+- Todo callout body: `- [ ]` checkboxes
+
+**Usage rules:**
+- Use callouts ONLY for key decision points, risks, open questions, and action items.
+- Do NOT use callouts for general content — overuse dilutes their value.
+- Maximum 3-4 callouts per note. A research note might have 1 decision + 1 todo; a daily log might have 0-1.
+- Each callout should be self-contained (readable without surrounding context).
+
+### Mermaid Diagrams
+
+Use ```` ```mermaid ```` code blocks for architecture, data flow, and decision diagrams.
+
+**Rules:**
+- Every Mermaid diagram MUST have an adjacent text explanation (paragraph before or after) that conveys the same information. The diagram is a visual aid, not a replacement for text.
+- Keep diagrams small (≤15 nodes). Large diagrams lose readability in both Obsidian and raw markdown.
+- Use in ADRs, implementation plans, and architecture docs. Avoid in daily logs and checklists.
+- Prefer `flowchart` and `sequenceDiagram` types (best Obsidian rendering support).
+
+### Inline Tag Ban
+
+- Tags MUST only appear in YAML frontmatter `tags:` field.
+- Do NOT use inline `#tag` syntax in note body text.
+- If editing an existing note that has inline `#tags` in the body, move them to frontmatter `tags:` and remove from body.
+- Exception: `#tag` in code blocks or examples is fine (not parsed by Obsidian).
+
+### Dataview Dynamic Sections
+
+Hub and index templates include `(Dynamic)` sections with Dataview queries. These provide sortable, filterable views in Obsidian.
+
+**Rules:**
+- Dataview sections are ADDITIVE — they do NOT replace static auto-appended lists.
+- AI agents should use the static sections (e.g., `## Logs`, `## How-To`) as canonical data sources. Ignore Dataview code blocks.
+- Every Dataview block must be preceded by `<!-- AI hint: ... -->` describing the query intent in plain English.
+- When creating hub files from templates, keep the `{{PROJECT}}` placeholders in Dataview `FROM` clauses — they get replaced like any other template variable.

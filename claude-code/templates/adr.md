@@ -19,6 +19,17 @@ Proposed | Accepted | Deprecated | Superseded by [[projects/{{PROJECT}}/planning
 ## Decision
 <!-- What is the change that we're proposing and/or doing? -->
 
+### Diagram (Optional)
+
+```mermaid
+flowchart TD
+    A[Context] --> B[Decision]
+    B --> C[Consequence 1]
+    B --> D[Consequence 2]
+```
+
+<!-- Replace or remove this diagram. Every diagram must have adjacent text explanation. -->
+
 ## Consequences
 
 ### Positive

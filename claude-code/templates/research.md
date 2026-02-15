@@ -25,6 +25,11 @@ aliases: []
 ### Key Insights
 -
 
+> [!info] Decision: <title>
+> - **Outcome:** ...
+> - **Rationale:** ...
+> - **Next:** ...
+
 ### Code References
 - `file:line` - description
 

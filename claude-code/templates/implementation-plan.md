@@ -30,7 +30,14 @@ aliases: []
 2. **Component Name** - Description
 
 ### Data Flow
-<!-- How data moves through the system -->
+<!-- Describe how data moves through the system. Optionally add a Mermaid diagram: -->
+
+```mermaid
+flowchart LR
+    A[Input] --> B[Process] --> C[Output]
+```
+
+<!-- Replace or remove this diagram. Every diagram must have adjacent text explanation. -->
 
 ## Implementation Steps
 

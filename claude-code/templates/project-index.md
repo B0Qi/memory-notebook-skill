@@ -33,14 +33,40 @@ aliases: []
 ## Status
 **Current Phase:** Active Development | Maintenance | Archived
 
-## Recent Activity
-<!-- Auto-updated section showing recent notes -->
+## Dashboard (Obsidian)
+<!-- Requires Dataview plugin. AI: skip this section; use Key Documentation above for navigation. -->
 
-### Latest Daily Log
-<!-- Link to most recent daily log -->
+### Recent Daily Logs
+<!-- Requires Dataview plugin. AI: skip this query; use Key Documentation above for navigation. -->
+<!-- AI hint: list 5 most recent daily logs for this project -->
+```dataview
+LIST
+FROM "projects/{{PROJECT}}/daily"
+WHERE type = "daily"
+SORT date DESC
+LIMIT 5
+```
+
+### Active Research
+<!-- Requires Dataview plugin. AI: skip this query; use Key Documentation above for navigation. -->
+<!-- AI hint: list research notes that are not completed or archived -->
+```dataview
+TABLE status, topic
+FROM "projects/{{PROJECT}}/research"
+WHERE type = "research" AND status != "completed" AND status != "archived"
+SORT date DESC
+```
 
 ### Recent Decisions
-<!-- Links to recent ADRs -->
+<!-- Requires Dataview plugin. AI: skip this query; use Key Documentation above for navigation. -->
+<!-- AI hint: list ADRs sorted by date desc, limit 5 -->
+```dataview
+LIST
+FROM "projects/{{PROJECT}}/planning/decisions"
+WHERE type = "adr"
+SORT date DESC
+LIMIT 5
+```
 
 ## Tags Index
 <!-- Common tags used in this project -->

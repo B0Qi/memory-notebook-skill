@@ -1,8 +1,12 @@
 # Tag Registry
 
+> **Note:** Tags are defined here with `#` prefix for readability. In note frontmatter YAML, omit the `#` prefix (e.g., `tags: [decision, learning]`). Do NOT use inline `#tags` in note body text — all tags go in frontmatter only.
+
 Standard tags for the memory notebook system.
 
 ## Status Tags
+> Status tags are **deprecated** in favor of the `status:` frontmatter field. Use `status: draft|active|completed|archived|proposed|in-progress` instead.
+
 | Tag | Description |
 |-----|-------------|
 | `#draft` | Work in progress, not finalized |
