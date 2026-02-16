@@ -88,7 +88,7 @@ if [[ -f "$SETTINGS_FILE" ]]; then
                       end
                 );
             ensure_hook("Stop"; $stop_cmd)
-            | ensure_hook("Start"; $start_cmd)
+            | ensure_hook("SessionStart"; $start_cmd)
         ' "$SETTINGS_FILE" > "$SETTINGS_FILE.tmp" && mv "$SETTINGS_FILE.tmp" "$SETTINGS_FILE"
 
         echo "Stop hook configured: $STOP_HOOK_COMMAND"
@@ -106,7 +106,7 @@ else
 {
   "\$schema": "https://json.schemastore.org/claude-code-settings.json",
   "hooks": {
-    "Start": [
+    "SessionStart": [
       {
         "hooks": [
           {
