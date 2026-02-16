@@ -7,70 +7,90 @@ set -e
 # Ensure bun-installed tools (qmd) are in PATH
 [[ -d "$HOME/.bun/bin" ]] && export PATH="$HOME/.bun/bin:$PATH"
 
-# Find config file
-if [[ -f "$HOME/.claude/skills/memory-notebook/config.json" ]]; then
-    CONFIG_FILE="$HOME/.claude/skills/memory-notebook/config.json"
-elif [[ -f "$HOME/.config/memory-notebook/config.json" ]]; then
-    CONFIG_FILE="$HOME/.config/memory-notebook/config.json"
-else
-    echo "[Memory Notebook] Config not found, skipping sync"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=sync-lib.sh
+source "$SCRIPT_DIR/sync-lib.sh"
+
+if ! mn_load_config; then
+    mn_log "Config not found, skipping sync"
     exit 0
 fi
 
-MEMORY_REPO=$(jq -r '.memory_repo' "$CONFIG_FILE" 2>/dev/null)
-AUTO_SYNC=$(jq -r '.auto_sync // true' "$CONFIG_FILE" 2>/dev/null || echo "true")
-
-# Validate memory repo path
-if [[ -z "$MEMORY_REPO" || "$MEMORY_REPO" == "null" || "$MEMORY_REPO" == "/path/to/your/memory-notebook-repo" ]]; then
-    echo "[Memory Notebook] Memory repo not configured"
+if ! mn_validate_memory_repo; then
+    mn_log "Memory repo not configured or missing"
     exit 0
 fi
 
-# Check if auto-sync is enabled
-if [[ "$AUTO_SYNC" != "true" ]]; then
+if ! mn_bool_true "$AUTO_SYNC"; then
     exit 0
 fi
 
-# Check if memory repo exists
-if [[ ! -d "$MEMORY_REPO/.git" ]]; then
-    echo "[Memory Notebook] Memory repo not found at $MEMORY_REPO"
+if ! mn_repo_has_changes; then
     exit 0
 fi
 
-cd "$MEMORY_REPO"
-
-# Check for changes
-if git diff --quiet && git diff --cached --quiet && [[ -z "$(git ls-files --others --exclude-standard)" ]]; then
-    # No changes to sync
+if ! mn_acquire_lock; then
+    mn_warn "Could not acquire sync lock within ${SYNC_LOCK_TIMEOUT_SEC}s; skipping auto-sync"
     exit 0
 fi
+trap 'mn_release_lock' EXIT
 
-# Get project name for commit message
-SCRIPT_DIR="$(dirname "$0")"
 PROJECT_NAME=$("$SCRIPT_DIR/detect-project.sh" 2>/dev/null || echo "unknown")
-DATE=$(date +%Y-%m-%d)
-TIME=$(date +%H:%M)
+DATE="$(date +%Y-%m-%d)"
+TIME="$(date +%H:%M)"
 
-# Stage all changes
-git add -A
-
-# Create commit
-git commit -m "Auto-sync: $PROJECT_NAME - $DATE $TIME" || {
-    echo "[Memory Notebook] Nothing to commit"
+git -C "$MEMORY_REPO" add -A
+if ! git -C "$MEMORY_REPO" commit -m "Auto-sync: $PROJECT_NAME - $DATE $TIME" >/dev/null 2>&1; then
+    mn_log "Nothing to commit"
     exit 0
-}
-
-# Push to remote
-if git remote | grep -q origin; then
-    git push origin HEAD 2>/dev/null || {
-        echo "[Memory Notebook] Push failed - will sync on next session"
-    }
 fi
 
-# Update qmd search index if available
-if command -v qmd &>/dev/null; then
-    qmd update 2>/dev/null || true
-    qmd embed 2>/dev/null || true
+if mn_has_origin; then
+    max_retries="${SYNC_MAX_RETRIES:-3}"
+    attempt=1
+    sync_ok=0
+
+    while (( attempt <= max_retries )); do
+        if ! git -C "$MEMORY_REPO" pull --rebase --autostash origin "$DEFAULT_BRANCH" >/dev/null 2>&1; then
+            if mn_is_rebase_conflict; then
+                mn_abort_rebase
+                if [[ "$SYNC_CONFLICT_MODE" == "branch-marker" ]]; then
+                    conflict_branch="$(mn_create_conflict_branch)"
+                    marker_file="$(mn_write_conflict_marker "$conflict_branch" "rebase-conflict")"
+                    mn_warn "Rebase conflict detected. Saved work to branch '$conflict_branch'."
+                    mn_warn "Recovery marker created: $marker_file"
+                else
+                    mn_warn "Rebase conflict detected; rebase aborted"
+                fi
+                exit 0
+            fi
+
+            mn_warn "Pull failed on attempt ${attempt}/${max_retries}"
+            attempt=$((attempt + 1))
+            sleep 1
+            continue
+        fi
+
+        if git -C "$MEMORY_REPO" push origin HEAD >/dev/null 2>&1; then
+            sync_ok=1
+            break
+        fi
+
+        mn_warn "Push failed on attempt ${attempt}/${max_retries}"
+        attempt=$((attempt + 1))
+        sleep 1
+    done
+
+    if (( sync_ok == 0 )); then
+        mn_warn "Sync did not complete after ${max_retries} attempts; will retry next session"
+    fi
 fi
 
-echo "[Memory Notebook] Synced successfully"
+if command -v qmd >/dev/null 2>&1; then
+    qmd update >/dev/null 2>&1 || true
+    if mn_bool_true "$QMD_EMBED_ON_STOP"; then
+        qmd embed >/dev/null 2>&1 || true
+    fi
+fi
+
+mn_log "Synced successfully"

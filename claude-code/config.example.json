@@ -1,8 +1,13 @@
 {
   "memory_repo": "/home/YOUR_USER/memory-notebook",
-  "memory_remote": "git@github.com:bookdisco/claude_brain.git",
   "auto_sync": true,
   "default_branch": "main",
+  "sync_max_retries": 3,
+  "sync_lock_timeout_sec": 15,
+  "sync_conflict_mode": "branch-marker",
+  "sync_on_start": true,
+  "qmd_update_on_start": true,
+  "qmd_embed_on_stop": true,
   "project_aliases": {},
   "excluded_projects": [
     "node_modules",

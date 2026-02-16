@@ -47,6 +47,9 @@ Read the config to get the memory repo path before any operation.
 | `/memo sync` | Manually sync to git |
 | `/memo init` | Initialize directory for current project |
 | `/memo summary` | Create weekly summary |
+| `/memo handoff create <title>` | Create a lightweight context handoff packet |
+| `/memo handoff list` | List handoff packets for current project |
+| `/memo handoff show <id>` | Show one handoff packet by ID |
 
 ## How to Use This Skill
 
@@ -245,6 +248,35 @@ Use the Task tool with the `notebook-searcher` sub-agent:
 4. Generate `[project-slug].md` from project-index template
 5. Ensure `home.md` contains a link to the new project: `[[projects/<project>/<project-slug>|<project>]]`. Add it once if missing.
 
+#### Creating Handoff Packets
+
+1. Read config to get `memory_repo`
+2. Detect project name
+3. Create directory if needed:
+   ```bash
+   mkdir -p "[memory_repo]/projects/[project]/handoffs"
+   ```
+4. Generate handoff ID in kebab-case, for example:
+   - `handoff-YYYYMMDD-HHMM-[title-slug]`
+5. Create file:
+   - `[memory_repo]/projects/[project]/handoffs/[handoff-id].md`
+6. Load `handoff.md` template and replace variables:
+   - `{{DATE}}`, `{{TIME}}`, `{{PROJECT}}`, `{{TITLE}}`, `{{HANDOFF_ID}}`
+7. Append one line to `[memory_repo]/projects/[project]/handoffs/index.md` (create if missing):
+   ```markdown
+   - [ ] [[projects/<project>/handoffs/<handoff-id>|<title>]] — <date> (open)
+   ```
+8. Run sync (`/memo sync`) so other agents/servers can discover the packet.
+
+#### Listing Handoff Packets
+
+1. Detect project name and handoff directory:
+   - `[memory_repo]/projects/[project]/handoffs/`
+2. Scan `*.md` handoff files
+3. Read frontmatter fields (`id`, `status`, `date`, `title`)
+4. Show a compact list sorted by date (newest first), including status/title/date
+5. If no handoffs exist, report that clearly
+
 ## Templates
 
 Templates are at: `~/.claude/skills/memory-notebook/templates/`
@@ -259,6 +291,7 @@ Templates are at: `~/.claude/skills/memory-notebook/templates/`
 - `adr.md` - Architecture Decision Records
 - `weekly-summary.md` - Weekly summaries
 - `project-index.md` - Project overview/index
+- `handoff.md` - Cross-agent context handoff packet
 
 ## Memory Repo Structure
 
