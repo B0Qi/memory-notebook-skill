@@ -200,29 +200,38 @@ Or manually detect using this priority:
 
 #### Searching Notes
 
-**If qmd is available** (check with `command -v qmd`):
+Use adaptive strategy selection; do not hard-code `qmd available -> qmd only`.
 
-1. Run search using qmd CLI:
+1. Build a quick Query Profile from the user request:
+   - `intent`: precision | relationship | context-history | navigational-time | cross-project
+   - `scope`: single-project | multi-project | global
+   - `recall_need`: low | medium | high
+   - `synthesis_need`: low | medium | high
+   - `time_dependency`: none | implicit | explicit
+
+2. Choose the initial strategy:
+   - **qmd-primary**: precision lookup, global topic scan, or low-synthesis queries
+   - **DAG-primary**: relationship discovery, timeline/history, or context assembly
+   - **Hybrid**: mixed/ambiguous intent, or when first-pass confidence is low
+
+3. qmd-primary pattern (if qmd is available: `command -v qmd`):
    ```bash
-   # Fast keyword search (BM25)
    qmd search "[query]" -c memory-notebook --md -n 10
-
-   # Semantic vector search
-   qmd vsearch "[query]" -c memory-notebook --md -n 10
-
-   # Hybrid search (BM25 + vector + query expansion + re-ranking, most accurate)
    qmd query "[query]" -c memory-notebook --md -n 10
    ```
-2. Default to `qmd search` for speed. Use `qmd query` when the user requests deep/thorough search.
-3. Use `--md` output format for readable results.
+   Prefer `qmd search` for exact, fast lookup; use `qmd query` for deeper recall/reranking.
 
-**If qmd is not available** (fallback):
+4. DAG-primary pattern:
+   - Use Task tool with `notebook-searcher`.
+   - In the prompt, describe search context naturally (for example: "hub-first relationship exploration in project X" or "timeline-focused scan for last week in project Y"), and ask it to follow wiki-links for related context.
 
-Use the Task tool with the `notebook-searcher` sub-agent:
-- First search current project directory
-- Then search related projects
-- Then search docs/ directory
-- Finally search global/ directory
+5. Hybrid patterns:
+   - **qmd -> DAG**: use qmd to get strong candidate notes, then ask `notebook-searcher` to expand from those notes via hubs/`## Related`/backlinks.
+   - **DAG -> qmd**: use hub-first traversal to build structure, then use qmd to fill exact facts or broaden cross-project coverage.
+
+6. Quality gate (auto-escalation):
+   - If first pass is sparse (especially < 3 useful matches for broad queries), misses timeline anchors, or lacks context synthesis, run a second pass with a different strategy (usually hybrid).
+   - If qmd is unavailable, use `notebook-searcher` directly and widen via hub -> links -> grep fallback.
 
 #### Syncing to Git
 
