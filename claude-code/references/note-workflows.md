@@ -11,6 +11,7 @@
 | Checklist | `projects/[project]/checklists/[title].md` |
 | Weekly summary | `projects/[project]/summaries/YYYY-WNN.md` |
 | Doc (cross-project) | `docs/[doc_type]-[slug].md` |
+| Paper | `papers/notes/[citation-key].md` |
 
 ## Template Variables
 
@@ -31,6 +32,11 @@
 | `{{WEEK_END}}` | End date of the week |
 | `{{REPO_PATH}}` | Project repo absolute path |
 | `{{REMOTE_URL}}` | Git remote URL |
+| `{{CITATION_KEY}}` | Paper citation key (firstauthor-year-slug) |
+| `{{AUTHORS}}` | Paper authors (YAML list or comma-separated) |
+| `{{VENUE}}` | Paper venue (journal/conference) |
+| `{{DOI}}` | Paper DOI |
+| `{{ARXIV_ID}}` | Paper arXiv ID |
 
 ## Post-Create Checklist (all note types)
 
@@ -54,6 +60,9 @@
 | Research hub | `projects/<project>/research/<project-slug>-research.md` | _(inline schema below)_ |
 | Daily hub | `projects/<project>/daily/<project-slug>-daily.md` | `daily-hub.md` |
 | Docs hub | `docs/global-docs.md` | `docs-hub.md` |
+| Papers hub | `papers/papers-hub.md` | `papers-hub.md` |
+| Reading list | `papers/reading-list.md` | `reading-list.md` |
+| Project papers index | `projects/<project>/research/<project-slug>-papers.md` | `project-papers-index.md` |
 
 ## Type-Specific Rules
 
@@ -127,6 +136,28 @@ Do not re-append if an entry linking to this note already exists.
 7. For each project in `related_projects`, cross-reference in that project's hub: prefer `## Key Documentation` if it exists; otherwise `## Related`.
 8. Ensure `home.md` contains a link to the docs hub: `[[docs/global-docs|Docs]]`. Add once if missing.
 9. The `project` field in doc frontmatter is always `global`.
+
+### Papers
+
+1. Ensure the papers hub exists at `papers/papers-hub.md` (create from `papers-hub.md` template if missing).
+2. Ensure the reading list exists at `papers/reading-list.md` (create from `reading-list.md` template if missing).
+3. Create paper note at `papers/notes/<citation-key>.md` from `paper.md` template.
+4. Append entry in papers hub under the matching `## <reading_stage>` section:
+   ```markdown
+   - [[papers/notes/<citation-key>|<short-title>]] — <authors> (<year>) <venue>
+   ```
+5. Append entry in reading list under the matching `## <reading_stage>` section:
+   ```markdown
+   - [[papers/notes/<citation-key>|<short-title>]] — <authors> (<year>)
+   ```
+6. Run dedup check before creating (DOI → arXiv → title similarity → filename).
+7. For each project in `related_projects`:
+   - Ensure project papers index exists at `projects/<project>/research/<project-slug>-papers.md` (create from `project-papers-index.md` template if missing)
+   - Append entry under `## Papers`
+8. Ensure `home.md` contains `[[papers/papers-hub|Papers]]`. Add once if missing.
+9. Do not re-append if an entry linking to this note already exists.
+
+See `references/paper-workflows.md` for full add/list/show/update workflows.
 
 ### Other Types
 

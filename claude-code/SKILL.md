@@ -1,7 +1,7 @@
 ---
 name: memo
 version: "1.2.0"
-description: This skill should be used when the user asks to "write a note", "log my work", "search my notes", "sync memory", "add to notebook", "create a daily log", "track what I did", mentions "memory notebook", or discusses cross-project documentation.
+description: This skill should be used when the user asks to "write a note", "log my work", "search my notes", "sync memory", "add to notebook", "create a daily log", "track what I did", mentions "memory notebook", discusses cross-project documentation, or manages paper notes ("add a paper", "paper list", "reading list", "literature notes").
 user-invocable: true
 allowed-tools:
   - Read
@@ -52,6 +52,10 @@ Or manually: git remote name → `.claude/project.json` name → directory name.
 | `/memo handoff create <title>` | Create a lightweight context handoff packet |
 | `/memo handoff list` | List handoff packets for current project |
 | `/memo handoff show <id>` | Show one handoff packet by ID |
+| `/memo paper add <doi\|arxiv\|title>` | Add a paper note (metadata auto-fetched) |
+| `/memo paper list [filters]` | List papers by stage, topic, project, year |
+| `/memo paper show <citation-key>` | Show a paper note |
+| `/memo paper update <citation-key>` | Update paper stage, depth, or content |
 
 ## Dispatch — Read references before proceeding
 
@@ -67,6 +71,7 @@ After reading config and detecting the project, **Read the reference files liste
 | `/memo init` | `references/operations.md` |
 | `/memo summary` | `references/note-workflows.md`, `references/note-conventions.md` |
 | `/memo handoff ...` | `references/operations.md` |
+| `/memo paper ...` | `references/paper-workflows.md`, `references/note-conventions.md` |
 
 All reference paths are relative to `~/.claude/skills/memory-notebook/`.
 
@@ -83,6 +88,10 @@ All reference paths are relative to `~/.claude/skills/memory-notebook/`.
 │   ├── checklists/
 │   ├── summaries/
 │   └── handoffs/                  # handoff packets + index.md
+├── papers/
+│   ├── papers-hub.md              # global papers index
+│   ├── reading-list.md            # reading queue kanban
+│   └── notes/                     # individual paper notes
 ├── docs/                          # cross-project docs + global-docs.md
 └── global/                        # learnings.md, patterns.md
 ```
@@ -91,4 +100,4 @@ All reference paths are relative to `~/.claude/skills/memory-notebook/`.
 
 Located at `~/.claude/skills/memory-notebook/templates/`:
 
-`daily-log.md` · `daily-hub.md` · `research.md` · `doc.md` · `docs-hub.md` · `implementation-plan.md` · `checklist.md` · `adr.md` · `weekly-summary.md` · `project-index.md` · `handoff.md`
+`daily-log.md` · `daily-hub.md` · `research.md` · `doc.md` · `docs-hub.md` · `implementation-plan.md` · `checklist.md` · `adr.md` · `weekly-summary.md` · `project-index.md` · `handoff.md` · `paper.md` · `papers-hub.md` · `reading-list.md` · `project-papers-index.md`
