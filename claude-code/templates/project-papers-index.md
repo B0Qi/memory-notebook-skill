@@ -19,7 +19,7 @@ Papers relevant to **{{PROJECT}}**.
 
 ## Project Papers (Dynamic)
 ```dataview
-TABLE authors AS "Authors", year AS "Year", reading_stage AS "Stage", relevance_score AS "Relevance"
+TABLE authors AS "Authors", year AS "Year", venue AS "Venue", relevance_score AS "Relevance"
 FROM "papers/notes"
 WHERE type = "paper" AND contains(related_projects, "{{PROJECT}}")
 SORT relevance_score DESC, year DESC

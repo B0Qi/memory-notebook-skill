@@ -7,19 +7,14 @@ citation_key: "{{CITATION_KEY}}"
 authors: {{AUTHORS}}
 year: {{YEAR}}
 venue: "{{VENUE}}"
-venue_type: ""
 doi: "{{DOI}}"
 arxiv_id: "{{ARXIV_ID}}"
 pdf_local: ""
 zotero_uri: ""
 zotero_citekey: ""
 zotero_key: ""
-reading_stage: backlog
-reading_depth: ""
 relevance_score: 0
 quality_score: 0
-content_source: ""
-has_pdf: false
 topics: []
 methods: []
 related_projects: []
@@ -66,4 +61,3 @@ aliases: []
 
 ## Related
 - [[papers/papers-hub|Papers]]
-- [[papers/reading-list|Reading List]]

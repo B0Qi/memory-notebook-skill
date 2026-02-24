@@ -9,7 +9,7 @@ Minimum required schema for all notes:
 ```yaml
 ---
 title: "Human-readable title"
-type: research          # research|daily|doc|implementation-plan|adr|checklist|weekly-summary|project-index|daily-index|docs-index|research-index|paper|papers-index|reading-list|focus-board
+type: research          # research|daily|doc|implementation-plan|adr|checklist|weekly-summary|project-index|daily-index|docs-index|research-index|paper|papers-index|focus-board
 date: "YYYY-MM-DD"
 project: "project-name"
 tags:
@@ -26,7 +26,7 @@ Rules:
 - Research notes MUST also include `topic: "slug"`
 - Docs MUST also include `doc_type: "howto|runbook|ref|arch|conv"` and `related_projects: []`
 - Docs use `project: global` (they are cross-project by nature)
-- Papers use `project: global` and MUST include: `citation_key`, `authors`, `year`, `venue`, `reading_stage` (backlog|screening|reading|read|synthesized), `reading_depth` (skim|deep|critical), `relevance_score`, `quality_score`, `topics: []`, `methods: []`, `related_projects: []`
+- Papers use `project: global` and MUST include: `citation_key`, `authors`, `year`, `venue`, `relevance_score`, `quality_score`, `topics: []`, `methods: []`, `related_projects: []`
 - Use `status: draft` for new notes, update to `completed` when finalized
 
 ## Wiki-link Rules
@@ -36,7 +36,7 @@ When creating a new note:
 1. Include a `## Related` section.
 2. Always include the project hub link: `[[projects/<project>/<project-slug>|<project>]]`.
    - For docs (cross-project), include the docs hub instead: `[[docs/global-docs|Docs]]`.
-   - For papers, include the papers hub `[[papers/papers-hub|Papers]]` and reading list `[[papers/reading-list|Reading List]]`.
+   - For papers, include the papers hub `[[papers/papers-hub|Papers]]`.
    - If a doc relates to specific projects, also add those project hub links.
 3. When referencing existing notes, add wiki-links using vault-absolute paths: `[[projects/.../note-slug|Display Name]]` or `[[docs/...|Display Name]]`.
 4. Do not create wiki-links to files that do not exist.

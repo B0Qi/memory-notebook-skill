@@ -1,6 +1,6 @@
 ---
 name: memo
-version: "1.3.0"
+version: "1.3.1"
 description: This skill should be used when the user asks to "write a note", "log my work", "search my notes", "sync memory", "add to notebook", "create a daily log", "track what I did", mentions "memory notebook", discusses cross-project documentation, manages paper notes ("add a paper", "paper list", "reading list", "literature notes"), or manages focus/attention ("show my focus", "what am I working on", "focus board", "add focus item", "current priorities").
 user-invocable: true
 allowed-tools:
@@ -55,7 +55,7 @@ Or manually: git remote name → `.claude/project.json` name → directory name.
 | `/memo paper add <doi\|arxiv\|title>` | Add a paper note (metadata auto-fetched) |
 | `/memo paper list [filters]` | List papers by stage, topic, project, year |
 | `/memo paper show <citation-key>` | Show a paper note |
-| `/memo paper update <citation-key>` | Update paper stage, depth, or content |
+| `/memo paper update <citation-key>` | Update paper metadata or content |
 | `/memo focus` | Show the focus board |
 | `/memo focus add <title>` | Add a focus item |
 | `/memo focus done <title>` | Mark a focus item as done |
@@ -97,7 +97,6 @@ All reference paths are relative to `~/.claude/skills/memory-notebook/`.
 │   └── handoffs/                  # handoff packets + index.md
 ├── papers/
 │   ├── papers-hub.md              # global papers index
-│   ├── reading-list.md            # reading queue kanban
 │   └── notes/                     # individual paper notes
 ├── docs/                          # cross-project docs + global-docs.md
 └── global/                        # learnings.md, patterns.md, focus.md
@@ -107,4 +106,4 @@ All reference paths are relative to `~/.claude/skills/memory-notebook/`.
 
 Located at `~/.claude/skills/memory-notebook/templates/`:
 
-`daily-log.md` · `daily-hub.md` · `research.md` · `doc.md` · `docs-hub.md` · `implementation-plan.md` · `checklist.md` · `adr.md` · `weekly-summary.md` · `project-index.md` · `handoff.md` · `paper.md` · `papers-hub.md` · `reading-list.md` · `project-papers-index.md` · `focus.md`
+`daily-log.md` · `daily-hub.md` · `research.md` · `doc.md` · `docs-hub.md` · `implementation-plan.md` · `checklist.md` · `adr.md` · `weekly-summary.md` · `project-index.md` · `handoff.md` · `paper.md` · `papers-hub.md` · `project-papers-index.md` · `focus.md`

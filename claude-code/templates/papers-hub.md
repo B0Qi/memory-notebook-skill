@@ -12,26 +12,14 @@ aliases: ["Papers"]
 
 # Papers
 
-Canonical index of all paper notes, organized by reading stage.
+Canonical index of all paper notes.
 
-## Backlog
-<!-- Auto-appended by /memo paper add (reading_stage=backlog) -->
-
-## Screening
-<!-- Auto-appended by /memo paper add (reading_stage=screening) -->
-
-## Reading
-<!-- Auto-appended by /memo paper update (reading_stage=reading) -->
-
-## Read
-<!-- Auto-appended by /memo paper update (reading_stage=read) -->
-
-## Synthesized
-<!-- Auto-appended by /memo paper update (reading_stage=synthesized) -->
+## Papers
+<!-- Auto-appended by /memo paper add -->
 
 ## All Papers (Dynamic)
 ```dataview
-TABLE authors AS "Authors", year AS "Year", venue AS "Venue", reading_stage AS "Stage", reading_depth AS "Depth", relevance_score AS "Relevance"
+TABLE authors AS "Authors", year AS "Year", venue AS "Venue", relevance_score AS "Relevance"
 FROM "papers/notes"
 WHERE type = "paper"
 SORT year DESC, date DESC

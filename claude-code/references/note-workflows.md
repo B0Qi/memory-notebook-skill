@@ -62,7 +62,6 @@
 | Daily hub | `projects/<project>/daily/<project-slug>-daily.md` | `daily-hub.md` |
 | Docs hub | `docs/global-docs.md` | `docs-hub.md` |
 | Papers hub | `papers/papers-hub.md` | `papers-hub.md` |
-| Reading list | `papers/reading-list.md` | `reading-list.md` |
 | Project papers index | `projects/<project>/research/<project-slug>-papers.md` | `project-papers-index.md` |
 | Focus board | `global/focus.md` | `focus.md` |
 
@@ -142,22 +141,17 @@ Do not re-append if an entry linking to this note already exists.
 ### Papers
 
 1. Ensure the papers hub exists at `papers/papers-hub.md` (create from `papers-hub.md` template if missing).
-2. Ensure the reading list exists at `papers/reading-list.md` (create from `reading-list.md` template if missing).
-3. Create paper note at `papers/notes/<citation-key>.md` from `paper.md` template.
-4. Append entry in papers hub under the matching `## <reading_stage>` section:
+2. Create paper note at `papers/notes/<citation-key>.md` from `paper.md` template.
+3. Append entry in papers hub under `## Papers`:
    ```markdown
    - [[papers/notes/<citation-key>|<short-title>]] — <authors> (<year>) <venue>
    ```
-5. Append entry in reading list under the matching `## <reading_stage>` section:
-   ```markdown
-   - [[papers/notes/<citation-key>|<short-title>]] — <authors> (<year>)
-   ```
-6. Run dedup check before creating (DOI → arXiv → title similarity → filename).
-7. For each project in `related_projects`:
+4. Run dedup check before creating (DOI → arXiv → title similarity → filename).
+5. For each project in `related_projects`:
    - Ensure project papers index exists at `projects/<project>/research/<project-slug>-papers.md` (create from `project-papers-index.md` template if missing)
    - Append entry under `## Papers`
-8. Ensure `home.md` contains `[[papers/papers-hub|Papers]]`. Add once if missing.
-9. Do not re-append if an entry linking to this note already exists.
+6. Ensure `home.md` contains `[[papers/papers-hub|Papers]]`. Add once if missing.
+7. Do not re-append if an entry linking to this note already exists.
 
 See `references/paper-workflows.md` for full add/list/show/update workflows.
 

@@ -64,15 +64,22 @@ Before creating a new paper note, check for duplicates in order:
 
 If duplicate found: show existing note path and ask user whether to open it or create anyway.
 
-### Content Retrieval Fallback Chain
+### Content Retrieval and Section Fill
 
-For populating paper body sections (TL;DR, Method, etc.), attempt in order:
+After retrieving metadata, fetch available content and fill paper sections:
 
-1. **Zotero full-text** (via BBT JSON-RPC `item.attachments`)
-2. **Local PDF** (if `pdf_local` path exists)
-3. **DOI landing page** (fetch abstract)
-4. **arXiv abstract** (fetch from API)
-5. **Leave sections empty** for manual fill
+1. **arXiv abstract** (if arXiv ID available): fetch from API
+2. **DOI landing page** (if DOI available): fetch abstract
+3. **Zotero full-text** (via BBT JSON-RPC `item.attachments`, if available)
+
+Based on available content, Claude reads and fills these sections:
+- **TL;DR**: 2-3 sentence summary of the paper's contribution
+- **Problem & Contributions**: What problem, what are the key contributions
+- **Method**: Core methodology / approach
+- **Evidence**: Key results, experiments, ablations
+- **Limitations**: Acknowledged or observed limitations
+
+If only an abstract is available, fill TL;DR and Problem & Contributions at minimum. Leave sections empty only when no content can be retrieved at all.
 
 ### File Creation
 
@@ -80,41 +87,28 @@ For populating paper body sections (TL;DR, Method, etc.), attempt in order:
 2. Replace template variables:
    - `{{CITATION_KEY}}`, `{{TITLE}}`, `{{AUTHORS}}`, `{{YEAR}}`, `{{VENUE}}`, `{{DOI}}`, `{{ARXIV_ID}}`
    - Standard: `{{DATE}}`
-3. Set initial `reading_stage: backlog`, `reading_depth: ""` (empty until user starts reading)
+3. Fill body sections with content from retrieval step
 4. Write to `papers/notes/<citation-key>.md`
 
 ### Post-Create Updates
 
 1. **Ensure papers hub** exists at `papers/papers-hub.md` — create from `papers-hub.md` template if missing
-2. **Ensure reading list** exists at `papers/reading-list.md` — create from `reading-list.md` template if missing
-3. **Append to papers hub** under `## Backlog`:
+2. **Append to papers hub** under `## Papers`:
    ```markdown
    - [[papers/notes/<citation-key>|<short-title>]] — <authors> (<year>) <venue>
    ```
-4. **Append to reading list** under `## Backlog`:
-   ```markdown
-   - [[papers/notes/<citation-key>|<short-title>]] — <authors> (<year>)
-   ```
-5. **Ensure `home.md`** contains a link to papers hub: `[[papers/papers-hub|Papers]]`. Add once if missing.
-6. **Project indexes**: For each project in `related_projects`:
+3. **Ensure `home.md`** contains a link to papers hub: `[[papers/papers-hub|Papers]]`. Add once if missing.
+4. **Project indexes**: For each project in `related_projects`:
    - Ensure project papers index exists at `projects/<project>/research/<project-slug>-papers.md` — create from `project-papers-index.md` template if missing
    - Append entry under `## Papers` if not already present
    - Ensure project hub `## Key Documentation` has a link to the project papers index
 
 Do not re-append if an entry linking to this note already exists in any hub.
 
-### Batch Processing
-
-When adding multiple papers:
-1. Process 1 paper first as a sample — confirm format with user
-2. Then process remaining 4-7 papers per batch
-3. Pause between batches for user review
-
 ## `/memo paper list`
 
-1. Read `papers/papers-hub.md` and display the static entries by section
+1. Read `papers/papers-hub.md` and display the entries
 2. Optional filters (from user request):
-   - **stage**: Filter by `reading_stage` frontmatter
    - **topic**: Filter by `topics` frontmatter
    - **project**: Filter by `related_projects` frontmatter
    - **year**: Filter by `year` frontmatter
@@ -133,29 +127,9 @@ When adding multiple papers:
 ### Frontmatter Updates
 
 Accept updates to any frontmatter field. Common updates:
-- `reading_stage`: backlog → screening → reading → read → synthesized
-- `reading_depth`: skim | deep | critical
 - `relevance_score`: 1-5
 - `quality_score`: 1-5
 - `topics`, `methods`, `related_projects`: append to lists
-
-### Stage Transitions
-
-When `reading_stage` changes:
-
-1. **Remove** the entry from the old stage section in both `papers-hub.md` and `reading-list.md`
-2. **Append** the entry under the new stage section in both files
-3. If moving to `read` or `synthesized`, prompt user to fill required sections based on depth
-
-### Reading Depth Requirements
-
-| Depth | Required Sections |
-|-------|-------------------|
-| `skim` | TL;DR |
-| `deep` | TL;DR, Problem & Contributions, Method, Evidence |
-| `critical` | All sections (TL;DR, Problem & Contributions, Method, Evidence, Limitations, Critical Notes, Value for My Research) |
-
-When depth is set, check if required sections are filled. If empty, remind the user which sections need content.
 
 ### Body Updates
 
