@@ -12,7 +12,8 @@ A Claude Code skill for managing structured markdown notebooks across projects, 
 - **Obsidian-native** — Wiki-links, Dataview queries, callout blocks, Mermaid diagrams
 - **Hub-first navigation** — Project, daily, research, and docs hubs as curated entry points
 - **Handoff packets** — Lightweight context transfer between agent sessions
-- **11 templates** — Standardized note types with YAML frontmatter
+- **Paper management** — Academic paper notes with metadata auto-fetch (DOI/arXiv), reading pipeline, dedup, and project projections
+- **15 templates** — Standardized note types with YAML frontmatter
 - **Project detection** — Auto-detect from git remote, `.claude/project.json`, or directory name
 
 ## Installation
@@ -131,6 +132,10 @@ Invoke with `/memo` or `/memo [subcommand]`:
 | `/memo handoff create <title>` | Create a context handoff packet |
 | `/memo handoff list` | List handoff packets for current project |
 | `/memo handoff show <id>` | Show a handoff packet |
+| `/memo paper add <input>` | Add a paper note (DOI, arXiv ID, or title) |
+| `/memo paper list [filters]` | List papers by stage, topic, project, year |
+| `/memo paper show <key>` | Show a paper note by citation key |
+| `/memo paper update <key>` | Update paper stage, depth, or content |
 
 ### Example Workflow
 
@@ -159,6 +164,35 @@ Invoke with `/memo` or `/memo [subcommand]`:
 # Session ends → auto-sync commits and pushes
 ```
 
+### Paper Management
+
+```
+# Add a paper by arXiv ID — metadata fetched automatically
+> /memo paper add 1706.03762
+
+# Add by DOI
+> /memo paper add 10.1038/nature12373
+
+# Add by title (manual metadata entry)
+> /memo paper add "Attention Is All You Need"
+
+# List all papers (grouped by reading stage)
+> /memo paper list
+
+# Filter by stage, topic, project, or year
+> /memo paper list stage=reading
+> /memo paper list topic=transformers project=my-project
+
+# Show a specific paper note
+> /memo paper show vaswani-2017-attention
+
+# Update reading stage (moves entries between hub sections)
+> /memo paper update vaswani-2017-attention reading_stage=read reading_depth=deep
+
+# Update scores and project relevance
+> /memo paper update vaswani-2017-attention relevance_score=5 related_projects=[my-project]
+```
+
 ## Memory Repository Structure
 
 ```
@@ -185,6 +219,11 @@ memory-repo/
 │       └── handoffs/
 │           ├── index.md
 │           └── <handoff-id>.md
+├── papers/                          # Academic paper notes (global)
+│   ├── papers-hub.md                # Papers index by reading stage
+│   ├── reading-list.md              # Reading queue kanban
+│   └── notes/
+│       └── <citation-key>.md        # Individual paper notes
 ├── docs/                            # Cross-project documents
 │   ├── global-docs.md               # Docs hub
 │   ├── howto-<slug>.md
@@ -230,6 +269,10 @@ Available templates (in `templates/`):
 | `project-index.md` | Project overview with Dataview dashboards |
 | `weekly-summary.md` | Weekly work summaries |
 | `handoff.md` | Context transfer packets for agent handoffs |
+| `paper.md` | Academic paper notes with rich metadata |
+| `papers-hub.md` | Global papers index by reading stage |
+| `reading-list.md` | Reading queue kanban board |
+| `project-papers-index.md` | Per-project paper index (projection) |
 
 ## Hub System
 
@@ -239,6 +282,9 @@ Hubs are curated index files that serve as navigation entry points:
 - **Daily hub** (`<project-slug>-daily.md`) — Index of all daily logs
 - **Research hub** (`<project-slug>-research.md`) — Index of research notes
 - **Docs hub** (`global-docs.md`) — Cross-project docs organized by type
+- **Papers hub** (`papers-hub.md`) — All papers organized by reading stage
+- **Reading list** (`reading-list.md`) — Reading queue with stage-based sections
+- **Project papers index** (`<project-slug>-papers.md`) — Per-project paper projections
 
 Notes link back to their hub via `## Related` sections with wiki-links. Hubs are auto-created when the first note of that type is written.
 
@@ -306,32 +352,55 @@ Projects are detected in priority order:
 3. Current directory name
 4. Aliases from `project_aliases` config
 
-## Roadmap: Academic Paper Management
+## Paper Management
 
-Planned integration for academic paper reading and knowledge management:
+Manage academic paper notes with automatic metadata retrieval and reading pipeline tracking.
 
-### Paper Notes (`papers/`)
-- Global `papers/` directory for canonical paper notes (cross-project, deduplicated)
-- Rich metadata: authors, venue, year, DOI, arXiv ID, citation key
-- Reading pipeline: `backlog → screening → reading → read → synthesized`
-- Depth levels: `skim`, `deep`, `critical` with corresponding required sections
+### How It Works
 
-### Knowledge Graph
-- Typed relations between papers: `cites`, `extends`, `improves`, `combines`, `compares`, `contradicts`
-- Topic clusters (`papers/topics/`) and method lineage (`papers/lineage/`) with Mermaid diagrams
-- Project projection indexes linking papers to relevant projects
+1. **Add a paper** — Provide a DOI, arXiv ID, or title. Metadata (authors, year, venue) is fetched automatically via BBT JSON-RPC (Zotero), CrossRef API, or arXiv API, with graceful fallback to manual entry.
+2. **Citation key** — Auto-generated as `firstauthor-year-slug` (e.g., `vaswani-2017-attention`). Dedup checks (DOI → arXiv → title similarity → filename) prevent duplicates.
+3. **Paper note** — Created at `papers/notes/<citation-key>.md` with rich frontmatter and structured sections (TL;DR, Method, Evidence, Limitations, Critical Notes, etc.).
+4. **Hub updates** — Papers hub, reading list, and project indexes are auto-updated. Entries are organized by reading stage.
+
+### Reading Pipeline
+
+Papers progress through stages, each with depth-driven section requirements:
+
+| Stage | Description |
+|-------|-------------|
+| `backlog` | Identified but not yet read |
+| `screening` | Abstract/intro reviewed |
+| `reading` | Currently reading |
+| `read` | Finished reading |
+| `synthesized` | Notes integrated into research |
+
+| Depth | Required Sections |
+|-------|-------------------|
+| `skim` | TL;DR |
+| `deep` | TL;DR, Problem & Contributions, Method, Evidence |
+| `critical` | All sections |
 
 ### Zotero Integration
-- Reference PDFs via Zotero paths and deep links (no PDFs stored in git)
-- Import from Better BibTeX exports
-- Citation key convention: `author-year-slug`
 
-### Planned Commands
-- `/memo paper add|list|show|update|link` — Paper CRUD and relation management
+- PDFs managed by Zotero — not stored in git
+- Better BibTeX JSON-RPC for metadata lookup (graceful fallback if unavailable)
+- Frontmatter fields: `pdf_local`, `zotero_uri`, `zotero_citekey`, `zotero_key`
+
+### Knowledge Relations
+
+Paper notes support typed relations: `cites::`, `extends::`, `improves::`, `combines::`, `compares::`, `same_topic::`, `contradicts::`, `replicates::`
+
+### Project Projections
+
+Each project can have a papers index at `projects/<project>/research/<slug>-papers.md` that filters the global paper library by `related_projects`. Created automatically when a paper is tagged with that project.
+
+### Roadmap
+
+- `/memo paper link` — Relation management between papers
 - `/memo paper import-bib` — BibTeX batch import
 - `/memo survey <topic>` — Generate literature reviews from collected notes
-
-See the [design note](https://github.com/B0Qi/memory-notebook-skill/wiki/paper-reading-integration-design) for full details.
+- Topic clusters (`papers/topics/`) and method lineage (`papers/lineage/`)
 
 ## Uninstall
 
