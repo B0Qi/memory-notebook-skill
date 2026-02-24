@@ -1,7 +1,7 @@
 ---
 name: memo
-version: "1.2.0"
-description: This skill should be used when the user asks to "write a note", "log my work", "search my notes", "sync memory", "add to notebook", "create a daily log", "track what I did", mentions "memory notebook", discusses cross-project documentation, or manages paper notes ("add a paper", "paper list", "reading list", "literature notes").
+version: "1.3.0"
+description: This skill should be used when the user asks to "write a note", "log my work", "search my notes", "sync memory", "add to notebook", "create a daily log", "track what I did", mentions "memory notebook", discusses cross-project documentation, manages paper notes ("add a paper", "paper list", "reading list", "literature notes"), or manages focus/attention ("show my focus", "what am I working on", "focus board", "add focus item", "current priorities").
 user-invocable: true
 allowed-tools:
   - Read
@@ -56,6 +56,12 @@ Or manually: git remote name → `.claude/project.json` name → directory name.
 | `/memo paper list [filters]` | List papers by stage, topic, project, year |
 | `/memo paper show <citation-key>` | Show a paper note |
 | `/memo paper update <citation-key>` | Update paper stage, depth, or content |
+| `/memo focus` | Show the focus board |
+| `/memo focus add <title>` | Add a focus item |
+| `/memo focus done <title>` | Mark a focus item as done |
+| `/memo focus move <title> <stage>` | Move item between stages |
+| `/memo focus edit <title>` | Edit a focus item |
+| `/memo focus clear-done` | Clear completed items |
 
 ## Dispatch — Read references before proceeding
 
@@ -72,6 +78,7 @@ After reading config and detecting the project, **Read the reference files liste
 | `/memo summary` | `references/note-workflows.md`, `references/note-conventions.md` |
 | `/memo handoff ...` | `references/operations.md` |
 | `/memo paper ...` | `references/paper-workflows.md`, `references/note-conventions.md` |
+| `/memo focus ...` | `references/focus-workflows.md`, `references/note-conventions.md` |
 
 All reference paths are relative to `~/.claude/skills/memory-notebook/`.
 
@@ -93,11 +100,11 @@ All reference paths are relative to `~/.claude/skills/memory-notebook/`.
 │   ├── reading-list.md            # reading queue kanban
 │   └── notes/                     # individual paper notes
 ├── docs/                          # cross-project docs + global-docs.md
-└── global/                        # learnings.md, patterns.md
+└── global/                        # learnings.md, patterns.md, focus.md
 ```
 
 ## Templates
 
 Located at `~/.claude/skills/memory-notebook/templates/`:
 
-`daily-log.md` · `daily-hub.md` · `research.md` · `doc.md` · `docs-hub.md` · `implementation-plan.md` · `checklist.md` · `adr.md` · `weekly-summary.md` · `project-index.md` · `handoff.md` · `paper.md` · `papers-hub.md` · `reading-list.md` · `project-papers-index.md`
+`daily-log.md` · `daily-hub.md` · `research.md` · `doc.md` · `docs-hub.md` · `implementation-plan.md` · `checklist.md` · `adr.md` · `weekly-summary.md` · `project-index.md` · `handoff.md` · `paper.md` · `papers-hub.md` · `reading-list.md` · `project-papers-index.md` · `focus.md`

@@ -12,6 +12,7 @@
 | Weekly summary | `projects/[project]/summaries/YYYY-WNN.md` |
 | Doc (cross-project) | `docs/[doc_type]-[slug].md` |
 | Paper | `papers/notes/[citation-key].md` |
+| Focus board | `global/focus.md` |
 
 ## Template Variables
 
@@ -63,6 +64,7 @@
 | Papers hub | `papers/papers-hub.md` | `papers-hub.md` |
 | Reading list | `papers/reading-list.md` | `reading-list.md` |
 | Project papers index | `projects/<project>/research/<project-slug>-papers.md` | `project-papers-index.md` |
+| Focus board | `global/focus.md` | `focus.md` |
 
 ## Type-Specific Rules
 
@@ -158,6 +160,12 @@ Do not re-append if an entry linking to this note already exists.
 9. Do not re-append if an entry linking to this note already exists.
 
 See `references/paper-workflows.md` for full add/list/show/update workflows.
+
+### Focus Board
+
+1. The focus board is a single file at `global/focus.md`. Create from `focus.md` template if missing.
+2. Ensure `home.md` contains `[[global/focus|Focus Board]]`. Add once if missing.
+3. See `references/focus-workflows.md` for full add/show/done/move workflows.
 
 ### Other Types
 

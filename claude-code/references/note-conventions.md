@@ -9,7 +9,7 @@ Minimum required schema for all notes:
 ```yaml
 ---
 title: "Human-readable title"
-type: research          # research|daily|doc|implementation-plan|adr|checklist|weekly-summary|project-index|daily-index|docs-index|research-index|paper|papers-index|reading-list
+type: research          # research|daily|doc|implementation-plan|adr|checklist|weekly-summary|project-index|daily-index|docs-index|research-index|paper|papers-index|reading-list|focus-board
 date: "YYYY-MM-DD"
 project: "project-name"
 tags:

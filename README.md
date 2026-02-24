@@ -13,7 +13,8 @@ A Claude Code skill for managing structured markdown notebooks across projects, 
 - **Hub-first navigation** — Project, daily, research, and docs hubs as curated entry points
 - **Handoff packets** — Lightweight context transfer between agent sessions
 - **Paper management** — Academic paper notes with metadata auto-fetch (DOI/arXiv), reading pipeline, dedup, and project projections
-- **15 templates** — Standardized note types with YAML frontmatter
+- **Focus board** — Global cross-project kanban for attention management (Active/Next Up/Blocked/Done)
+- **16 templates** — Standardized note types with YAML frontmatter
 - **Project detection** — Auto-detect from git remote, `.claude/project.json`, or directory name
 
 ## Installation
@@ -136,6 +137,12 @@ Invoke with `/memo` or `/memo [subcommand]`:
 | `/memo paper list [filters]` | List papers by stage, topic, project, year |
 | `/memo paper show <key>` | Show a paper note by citation key |
 | `/memo paper update <key>` | Update paper stage, depth, or content |
+| `/memo focus` | Show the focus board |
+| `/memo focus add <title>` | Add a focus item |
+| `/memo focus done <title>` | Mark a focus item as done |
+| `/memo focus move <title> <stage>` | Move item between stages (active/next-up/blocked/done) |
+| `/memo focus edit <title>` | Edit a focus item |
+| `/memo focus clear-done` | Clear completed items |
 
 ### Example Workflow
 
@@ -193,6 +200,30 @@ Invoke with `/memo` or `/memo [subcommand]`:
 > /memo paper update vaswani-2017-attention relevance_score=5 related_projects=[my-project]
 ```
 
+### Focus Board
+
+```
+# Show your current focus board
+> /memo focus
+
+# Add a focus item (defaults to Next Up)
+> /memo focus add "Implement caching layer"
+
+# Move to Active (max 3 active items)
+> /memo focus move "caching" active
+
+# Mark as done
+> /memo focus done "caching"
+
+# Move to Blocked with reason
+> /memo focus move "deployment" blocked
+
+# Clear completed items
+> /memo focus clear-done
+```
+
+The focus board is a single file at `global/focus.md` with four lanes: **Active** (max 3), **Next Up**, **Blocked**, and **Done**. It tracks cross-project priorities independent of daily logs.
+
 ## Memory Repository Structure
 
 ```
@@ -233,7 +264,8 @@ memory-repo/
 │   └── conv-<slug>.md
 └── global/
     ├── learnings.md                 # Cross-project insights
-    └── patterns.md                  # Reusable patterns
+    ├── patterns.md                  # Reusable patterns
+    └── focus.md                     # Global focus board (kanban)
 ```
 
 ## Templates
@@ -273,6 +305,7 @@ Available templates (in `templates/`):
 | `papers-hub.md` | Global papers index by reading stage |
 | `reading-list.md` | Reading queue kanban board |
 | `project-papers-index.md` | Per-project paper index (projection) |
+| `focus.md` | Global focus board (kanban) |
 
 ## Hub System
 
@@ -285,6 +318,7 @@ Hubs are curated index files that serve as navigation entry points:
 - **Papers hub** (`papers-hub.md`) — All papers organized by reading stage
 - **Reading list** (`reading-list.md`) — Reading queue with stage-based sections
 - **Project papers index** (`<project-slug>-papers.md`) — Per-project paper projections
+- **Focus board** (`focus.md`) — Global cross-project attention kanban
 
 Notes link back to their hub via `## Related` sections with wiki-links. Hubs are auto-created when the first note of that type is written.
 
