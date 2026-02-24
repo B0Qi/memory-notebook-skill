@@ -1,6 +1,6 @@
 ---
 name: memo
-version: "1.3.1"
+version: "1.4.0"
 description: This skill should be used when the user asks to "write a note", "log my work", "search my notes", "sync memory", "add to notebook", "create a daily log", "track what I did", mentions "memory notebook", discusses cross-project documentation, manages paper notes ("add a paper", "paper list", "reading list", "literature notes"), or manages focus/attention ("show my focus", "what am I working on", "focus board", "add focus item", "current priorities").
 user-invocable: true
 allowed-tools:
@@ -11,6 +11,8 @@ allowed-tools:
   - Glob
   - Grep
   - Task
+  - WebSearch
+  - WebFetch
 ---
 
 # Memory Notebook Skill
@@ -98,6 +100,7 @@ All reference paths are relative to `~/.claude/skills/memory-notebook/`.
 ├── papers/
 │   ├── papers-hub.md              # global papers index
 │   └── notes/                     # individual paper notes
+│       └── <collection>/          # grouped by topic (maps to Zotero collection)
 ├── docs/                          # cross-project docs + global-docs.md
 └── global/                        # learnings.md, patterns.md, focus.md
 ```

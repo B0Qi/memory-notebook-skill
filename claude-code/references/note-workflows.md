@@ -11,7 +11,7 @@
 | Checklist | `projects/[project]/checklists/[title].md` |
 | Weekly summary | `projects/[project]/summaries/YYYY-WNN.md` |
 | Doc (cross-project) | `docs/[doc_type]-[slug].md` |
-| Paper | `papers/notes/[citation-key].md` |
+| Paper | `papers/notes/[collection]/[citation-key].md` |
 | Focus board | `global/focus.md` |
 
 ## Template Variables
@@ -141,10 +141,11 @@ Do not re-append if an entry linking to this note already exists.
 ### Papers
 
 1. Ensure the papers hub exists at `papers/papers-hub.md` (create from `papers-hub.md` template if missing).
-2. Create paper note at `papers/notes/<citation-key>.md` from `paper.md` template.
-3. Append entry in papers hub under `## Papers`:
+2. Determine collection (ask user if not specified). Ensure `papers/notes/<collection>/` directory exists.
+3. Create paper note at `papers/notes/<collection>/<citation-key>.md` from `paper.md` template.
+4. Append entry in papers hub under `## Papers`:
    ```markdown
-   - [[papers/notes/<citation-key>|<short-title>]] — <authors> (<year>) <venue>
+   - [[papers/notes/<collection>/<citation-key>|<short-title>]] — <authors> (<year>) <venue>
    ```
 4. Run dedup check before creating (DOI → arXiv → title similarity → filename).
 5. For each project in `related_projects`:

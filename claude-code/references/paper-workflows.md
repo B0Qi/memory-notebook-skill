@@ -12,34 +12,161 @@ Accept any of: DOI, arXiv ID, title string, or URL.
 | `YYMM.NNNNN` | arXiv ID | `1706.03762` |
 | `arxiv.org/abs/...` | arXiv URL | `https://arxiv.org/abs/1706.03762` |
 | `doi.org/...` | DOI URL | `https://doi.org/10.1038/nature12373` |
-| Other string | Title (manual entry) | `Attention Is All You Need` |
+| Other string | Title search | `Attention Is All You Need` |
 
-### Metadata Retrieval
+### Collection (required)
 
-**Primary: BBT JSON-RPC** (Better BibTeX for Zotero)
+Every paper belongs to a **collection** — a topic grouping that maps 1:1 between Zotero collections and note subdirectories.
 
-```bash
-curl -s http://localhost:23119/better-bibtex/json-rpc \
-  -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","method":"item.search","params":["DOI_OR_TITLE"]}'
+- If user specifies a collection: use it (e.g., `/memo paper add 2503.21460 --collection ai-agent`)
+- If not specified: infer from paper topic or ask user
+- Collection name convention: kebab-case slug (e.g., `ai-agent`, `hft`, `reinforcement-learning`)
+
+The collection determines:
+- **Zotero**: Paper is added to the matching Zotero collection (created if it doesn't exist)
+- **Note path**: `papers/notes/<collection>/<citation-key>.md`
+- **Wiki-links**: `[[papers/notes/<collection>/<citation-key>|Title]]`
+
+To find or create the Zotero collection:
+```
+search_collections(q: "collection name")
+→ if not found: create_collection(name: "Collection Name")
+→ after creating item: add_to_collection(itemKey, collectionKey)
 ```
 
-If BBT is unavailable (connection refused), fall back gracefully — do NOT error out.
+### Step 1: Zotero Lookup
 
-**Fallback chain:**
+Check if the paper already exists in Zotero. This determines the entire downstream path.
 
-1. **CrossRef API** (for DOI):
-   ```bash
-   curl -s "https://api.crossref.org/works/DOI" | jq '.message | {title: .title[0], authors: [.author[] | "\(.given) \(.family)"], year: .created."date-parts"[0][0], venue: ."container-title"[0], doi: .DOI}'
-   ```
+**By DOI:**
+```
+search_by_identifier(doi: "DOI")
+```
 
-2. **arXiv API** (for arXiv ID):
-   ```bash
-   curl -s "http://export.arxiv.org/api/query?id_list=ARXIV_ID"
-   ```
-   Parse XML response for title, authors, year, abstract.
+**By arXiv ID:**
+```
+search_by_identifier(doi: "10.48550/arXiv.ARXIV_ID")
+```
+If not found, also try:
+```
+search_library(q: "arXiv ID or title", mode: "minimal")
+```
 
-3. **Manual entry**: Ask user for title, authors, year, venue.
+**By title:**
+```
+search_library(q: "title string", mode: "minimal")
+```
+
+If found → use the Zotero item's metadata and content. Store the `key` as `zotero_key`.
+
+### Step 2: Metadata Retrieval (if not in Zotero)
+
+**For arXiv papers:**
+
+```bash
+curl -s "http://export.arxiv.org/api/query?id_list=ARXIV_ID"
+```
+
+Parse XML for: title, authors, year, abstract, categories (as venue).
+
+**For DOI papers:**
+
+```bash
+curl -s "https://api.crossref.org/works/DOI"
+```
+
+Parse JSON for: title, authors, year, venue, DOI.
+
+**For title search (no identifier):**
+
+Use `WebSearch` to find the DOI or arXiv ID, then proceed as above. If WebSearch fails, try CrossRef title query:
+
+```bash
+curl -s "https://api.crossref.org/works?query=TITLE&rows=3"
+```
+
+Present top results to user for confirmation. If no match, ask user for manual metadata entry.
+
+### Step 3: Import to Zotero (if not already there)
+
+**arXiv papers — auto-import with PDF:**
+
+```
+create_item(
+  itemType: "preprint",
+  fields: {
+    title: "...",
+    abstractNote: "...",
+    date: "YYYY-MM-DD",
+    repository: "arXiv",
+    archiveID: "ARXIV_ID",
+    url: "https://arxiv.org/abs/ARXIV_ID",
+    DOI: "10.48550/arXiv.ARXIV_ID"
+  },
+  creators: [{firstName: "...", lastName: "...", creatorType: "author"}, ...]
+)
+→ returns zotero_key
+
+import_attachment_url(
+  url: "https://arxiv.org/pdf/ARXIV_ID",
+  parentItemKey: zotero_key,
+  title: "arXiv PDF"
+)
+```
+
+**DOI papers (non-arXiv) — import metadata only:**
+
+```
+create_item(
+  itemType: "journalArticle",
+  fields: {
+    title: "...",
+    abstractNote: "...",
+    date: "YYYY",
+    publicationTitle: "venue",
+    DOI: "..."
+  },
+  creators: [...]
+)
+→ returns zotero_key
+```
+
+No PDF auto-download for non-arXiv DOI papers. The note will be abstract-based. User can add PDF to Zotero manually later, then run `/memo paper update` to fill remaining sections from full text.
+
+### Step 4: Content Retrieval
+
+With a Zotero item in hand, retrieve content for section filling:
+
+**Full text (if PDF available in Zotero):**
+```
+get_content(itemKey: zotero_key, mode: "complete")
+```
+
+Zotero indexes PDFs automatically but may need a few seconds after import. If `get_content` returns no PDF content for a newly imported arXiv paper, fall back to arXiv abstract (already fetched in Step 2).
+
+**Abstract only (no PDF):**
+
+Use the abstract from Step 2 metadata retrieval, or:
+```
+get_item_abstract(itemKey: zotero_key)
+```
+
+### Step 5: Section Fill
+
+Based on available content, Claude reads and fills these sections:
+
+| Content Available | Sections Filled |
+|-------------------|-----------------|
+| PDF full text | All: TL;DR, Problem & Contributions, Method, Evidence, Limitations |
+| Abstract only | TL;DR, Problem & Contributions (others left as placeholders) |
+| No content | All sections left as template placeholders |
+
+Sections to fill:
+- **TL;DR**: 2-3 sentence summary of the paper's contribution
+- **Problem & Contributions**: What problem does this address, key contributions
+- **Method**: Core methodology / approach
+- **Evidence**: Key results, experiments, ablations
+- **Limitations**: Acknowledged or observed limitations
 
 ### Citation Key Generation
 
@@ -57,29 +184,12 @@ Examples:
 
 Before creating a new paper note, check for duplicates in order:
 
-1. **DOI match**: Grep frontmatter `doi:` across `papers/notes/*.md`
-2. **arXiv ID match**: Grep frontmatter `arxiv_id:` across `papers/notes/*.md`
+1. **DOI match**: Grep frontmatter `doi:` across `papers/notes/**/*.md`
+2. **arXiv ID match**: Grep frontmatter `arxiv_id:` across `papers/notes/**/*.md`
 3. **Title similarity**: Compare titles — if >80% word overlap (case-insensitive, ignoring stop words), flag as potential duplicate
-4. **Filename match**: Check if `papers/notes/<citation-key>.md` already exists
+4. **Filename match**: Check if `papers/notes/**/<citation-key>.md` already exists in any collection
 
 If duplicate found: show existing note path and ask user whether to open it or create anyway.
-
-### Content Retrieval and Section Fill
-
-After retrieving metadata, fetch available content and fill paper sections:
-
-1. **arXiv abstract** (if arXiv ID available): fetch from API
-2. **DOI landing page** (if DOI available): fetch abstract
-3. **Zotero full-text** (via BBT JSON-RPC `item.attachments`, if available)
-
-Based on available content, Claude reads and fills these sections:
-- **TL;DR**: 2-3 sentence summary of the paper's contribution
-- **Problem & Contributions**: What problem, what are the key contributions
-- **Method**: Core methodology / approach
-- **Evidence**: Key results, experiments, ablations
-- **Limitations**: Acknowledged or observed limitations
-
-If only an abstract is available, fill TL;DR and Problem & Contributions at minimum. Leave sections empty only when no content can be retrieved at all.
 
 ### File Creation
 
@@ -87,15 +197,17 @@ If only an abstract is available, fill TL;DR and Problem & Contributions at mini
 2. Replace template variables:
    - `{{CITATION_KEY}}`, `{{TITLE}}`, `{{AUTHORS}}`, `{{YEAR}}`, `{{VENUE}}`, `{{DOI}}`, `{{ARXIV_ID}}`
    - Standard: `{{DATE}}`
-3. Fill body sections with content from retrieval step
-4. Write to `papers/notes/<citation-key>.md`
+3. Set Zotero fields: `zotero_key`, `zotero_uri` (`zotero://select/library/items/KEY`)
+4. Fill body sections with content from Step 5
+5. Ensure collection directory exists: `papers/notes/<collection>/`
+6. Write to `papers/notes/<collection>/<citation-key>.md`
 
 ### Post-Create Updates
 
 1. **Ensure papers hub** exists at `papers/papers-hub.md` — create from `papers-hub.md` template if missing
 2. **Append to papers hub** under `## Papers`:
    ```markdown
-   - [[papers/notes/<citation-key>|<short-title>]] — <authors> (<year>) <venue>
+   - [[papers/notes/<collection>/<citation-key>|<short-title>]] — <authors> (<year>) <venue>
    ```
 3. **Ensure `home.md`** contains a link to papers hub: `[[papers/papers-hub|Papers]]`. Add once if missing.
 4. **Project indexes**: For each project in `related_projects`:
@@ -104,6 +216,20 @@ If only an abstract is available, fill TL;DR and Problem & Contributions at mini
    - Ensure project hub `## Key Documentation` has a link to the project papers index
 
 Do not re-append if an entry linking to this note already exists in any hub.
+
+### Zotero Write-Back (optional)
+
+After creating the note, attach a summary note to the Zotero item:
+
+```
+add_note(
+  itemKey: zotero_key,
+  content: "<h1>Memory Notebook Summary</h1><p><strong>Citation key:</strong> <citation-key></p><p><strong>TL;DR:</strong> <tldr content></p><p>Full note: papers/notes/<collection>/<citation-key>.md</p>",
+  tags: ["memory-notebook"]
+)
+```
+
+This creates a bidirectional link: memory-notebook → Zotero (via `zotero_key`/`zotero_uri` frontmatter) and Zotero → memory-notebook (via attached note).
 
 ## `/memo paper list`
 
@@ -118,8 +244,8 @@ Do not re-append if an entry linking to this note already exists in any hub.
 ## `/memo paper show`
 
 1. Accept citation key or partial title
-2. If citation key: read `papers/notes/<citation-key>.md` directly
-3. If partial title: search `papers/notes/*.md` for matching `title:` frontmatter
+2. If citation key: search `papers/notes/**/<citation-key>.md` across all collections
+3. If partial title: search `papers/notes/**/*.md` for matching `title:` frontmatter
 4. Display the full note content
 
 ## `/memo paper update`
@@ -130,6 +256,19 @@ Accept updates to any frontmatter field. Common updates:
 - `relevance_score`: 1-5
 - `quality_score`: 1-5
 - `topics`, `methods`, `related_projects`: append to lists
+
+### Content Refresh from Zotero
+
+If the note has a `zotero_key` and sections are incomplete (still placeholders), re-fetch content:
+
+```
+get_content(itemKey: zotero_key, mode: "complete")
+```
+
+This is useful when:
+- User added a PDF to Zotero after initial abstract-only import
+- Zotero finished indexing a newly imported PDF
+- User wants to regenerate sections with better content
 
 ### Body Updates
 
