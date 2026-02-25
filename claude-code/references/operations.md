@@ -3,8 +3,10 @@
 ## Syncing to Git
 
 1. `cd` to `memory_repo`
-2. Check for uncommitted changes: `git status --porcelain`
-3. If changes: `git add -A && git commit -m "..." && git push`
+2. Pull remote changes first: `git pull --rebase --autostash origin <default_branch>`
+   - If rebase conflict: abort (`git rebase --abort`), warn user, and skip push
+3. Check for uncommitted changes: `git status --porcelain`
+4. If changes: `git add -A && git commit -m "..." && git push`
 
 ## Initializing New Projects
 
